@@ -1,0 +1,397 @@
+'use strict';
+/* Metinler ve ayarlar. Dil telefondan alınır, Ayarlar'dan değiştirilebilir.
+   how: anlatım filminin cümleleri; powers: kristalden çıkanlar, üçüncü cümleden sonra okunur; keys: klavyede ilk iki cümlenin yerine geçer. */
+const GAME = document.documentElement.dataset; // key: kayıt adı, name: oyunun adı
+const WORDS = {
+  tr: {
+    chars: ['Karakterini seç', 'Seç', 'Karakter'], lang: 'Türkçe', start: 'Oyuna başla', cont: 'Kaldığım yerden devam et', contNone: 'Kayıtlı oyun yok', howTo: 'Oyun nasıl oynanır', best: 'En yüksek skor', settings: 'Ayarlar', back: 'Geri', menu: 'Ana menü',
+    language: 'Dil', auto: 'Telefonun dili', sound: 'Oyun sesleri', voice: 'Sesli anlatım', noVoice: 'Bu dilde ses yok', music: 'Müzik', on: 'Açık', off: 'Kapalı',
+    fresh: 'Yeni oyuna başlarsan kayıtlı oyunun silinir.', yes: 'Yeni oyuna başla',
+    level: 'Bölüm', date: 'Tarih', score: 'Skor', none: 'Henüz skor yok. İlk rekor senin olsun!', rank: 'En iyi 5 skor arasında {n}. sıradasın!', noRank: 'Şimdiye kadarki en iyi 5 skora giremedin.',
+    paused: 'Duraklatıldı', resume: 'Devam et', won: '{she} kurtuldu!', again: 'Tekrar oyna', over: '{he} düştü', retry: 'Bu bölümü tekrar dene', done1: '1. kat tamam!', more: 'Diğer katlar yakında.',
+    floor: '{n}. kat', foes: '{n} düşman', goDoor: 'Kapıya git', findDoor: 'Kapıyı bul', skip: 'Geç', loading: 'Hazırlanıyor…', turn: 'Telefonu yan çevir', turnText: 'Dragon yatay ekranda oynanır.',
+    no3d: 'Bu cihaz 3D açamıyor', no3dText: 'Tarayıcıda WebGL2 kapalı. Güncel Safari veya Chrome ile dene.', film: 'Geçiş filmini izle',
+    levels: [['Yılanlarla dans', 'Yılan tıslayınca kaç, çalıların altındaki kapıyı bul'], ['Kartallar yüksekten uçar', 'Çığlık duyunca gölgeden kaç, yere inen kartalı patlat'], ['Büyük balık küçük balığı yutar', 'Balık ağzını açınca yolundan çekil, kumda güvendesin'], ['Köprüyü geçene kadar ayıya dayı de', 'Yanında bomba patlatmazsan dayı ayı sana dokunmaz'], ['Ormanın kralı', 'Kral kükreyince yerini değiştir, yüksek otlarda saklan'], ['Kurtlar sofrası', 'Reis uluyunca bütün sürü durur: kaç ve et tabaklarını kullan'], ['Muhafız alayı', 'Fener ışığına girme, görünürsen köşeyi dön'], ['Rodos şövalyeleri', 'Kalkan önden gelen patlamayı durdurur, arkadan ya da yandan vur'], ['Ateş bacayı sardı', 'Baca kızarınca uzaklaş, ejderha nefes alınca önünden çekil'], ['Son nefes', 'Baba Ejderha konunca yorulur, bombanı o zaman bırak']],
+    intro: ['Işık Ülkesi: Prenses {she} ve yiğit {he}…', 'Ejderha, {she.i} kaçırdı!', 'Onu şatosunun kulesine hapsetti.', '{he} kulenin yolunu buldu: “Dayan {she}, geliyorum!”'],
+    stage1: ['{he} çayıra vardı.', 'Yılan tıslayınca önünden çekil, hemen saldırır!', 'Çalıları bombayla patlat, kapı birinin altında.'],
+    stage3: ['{he} nehre girdi.', 'Balık ağzını açınca yolundan çekil!', 'Kum adacıklarında balıklar sana dokunamaz.'],
+    stage4: ['{he} köprüye çıktı.', 'Yanında bomba patlatmazsan dayı ayı sana dokunmaz.', 'Genç ayı kükreyince önünden kaç!'],
+    stage5: ['{he} ormana girdi.', 'Kral kükreyince bütün aslanlar olduğun yere koşar!', 'Yüksek otlara saklan, aslanlar seni göremez.', 'Dişi aslan yere sinince önünden çekil, atlayacak!'],
+    stage6: ['{he} saray bahçesine girdi.', 'Reis uluyunca sürü durur. Bombanı bırak ve uzaklaş!', 'Uluma bitince hepsi peşine düşer!', 'Sofradaki eti gören kurt seni unutur.'],
+    stage7: ['{he} şatoya girdi.', 'Fener ışığına girersen muhafız seni görür!', 'Köşeyi dön, izini kaybettir.', 'Arkasından yaklaş, bombanı bırak.'],
+    stage8: ['{he} şövalyelerin salonuna girdi.', 'Kalkan önden gelen patlamayı durdurur. Arkadan vur!', 'Hücum edince kenara çekil. Duvara çarpar, sersemler!'],
+    stage9: ['{he} ejderhaların ocağına girdi.', 'Baca kızarınca uzaklaş, alev püskürecek!', 'Yavru ejderha nefes alınca önünden çekil!', 'Anne kükreyince bütün bacalar birden taşar!'],
+    stage10: ['{he} kulenin damına çıktı. {she} orada!', 'Baba Ejderha nefes alınca önünden kaç!', 'Havalanınca kızaran yerden uzaklaş!', 'Konunca yorulur. Bombanı o zaman bırak!'],
+    swap: 'Oyuncu değiştir', share: ['Sonucu paylaş', 'Paylaş', 'Resmi kaydet', 'Bütün oyuncular arasında {n}. sırada!'], world: ['Bütün oyuncular: ilk 3', 'İsim', 'Senin skorların'], arena: ['Tek bölümlük en zor oyun', 'En zor oyun', 'Bütün hayvanlar burada, ejderha sağ altta seni bekliyor'], shout: 'Duuur!', halt: 'Duuuur!', diff: ['Zorluk seviyesi', 'Zorluk'], hard: 'Zor', normal: 'Normal',
+    stage2: ['{he} kayalıklara ulaştı.', 'Kartal çığlık atınca işaretli yerden kaç!'],
+    climb1: ['1. kat geçildi! {she.a} 2 kat kaldı.'], climb2: ['2. kat geçildi! {she} hemen yukarıda.'],
+    finale: ['Ejderha yenildi, geriye son kilit kaldı.', '{he} kilidi çözdü!', '{she}: “Kalbin çok hızlı atıyor, {he}.”', 'Ve Işık Ülkesi’ne yeniden sabah oldu. SON'],
+    road: '{she.a} giden yol', stage: '{n}. bölüm', setOff: 'Yola çık',
+    fight: ['Yılanlarla dans', 'Kartallara meydan oku', 'Balıklarla mücadele et', 'Ayıya dayı de', 'Aslanlarla savaş, tabi yapabilirsen!', 'Kurtlara meydan oku', 'Muhafız dolu odaya dal', 'Şövalyelere meydan oku', 'Ejderhalardan korkma, gir içeri', 'Gel bakalım Baba Ejderha!'],
+    cross: 'Nehri yüzerek mi, köprüden mi geçmek istersin?', fall: ['Ayı {he.i} köprüden attı!', 'Artık balıkların arasından yüzmek zorunda.'],
+    uncle: 'Dayı!',
+    stages: ['Yılanlarla dans', 'Kartallar yüksekten uçar', 'Büyük balık küçük balığı yutar', 'Ayıya dayı de', 'Ormanın kralı', 'Kurtlar sofrası', 'Muhafız alayı', 'Rodos şövalyeleri', 'Ateş bacayı sardı', 'Son nefes'],
+    how: ['Sol tarafta parmağını sürükle, {he} yürüsün.', 'Sağ tarafa dokunup bombanı bırak ve hemen uzaklaş.', 'Patlama çalıları ve kristalleri kırar. İçinden çıkan güçleri topla.', 'Düşmanları da patlamayla yen. Onlara ve alevlere dokunma!', 'Hepsi bitince gizli kapıyı bul ve içinden geç. Üç canın var!', 'Her bölümden sonra {he} haritada {she.a} biraz daha yaklaşır.'],
+    powers: ['Ekstra bomba: Aynı anda bir bomba daha bırakırsın.', 'Güçlü ateş: Patlama her yöne bir kare daha uzar.', 'Hız: {he} daha hızlı koşar.', 'Koruma kalkanı: Seni bir darbeden korur.', 'Ekstra can: Bir can daha kazanırsın.', 'Puan: Kırdığın her çalı veya kristal 10, topladığın her güç 50 puan. Zor seviyede 1,5 katı.'],
+    keys: ['Ok tuşlarına bas, {he} yürüsün.', 'Boşluk tuşuyla bombanı bırak ve hemen uzaklaş.'],
+    install: 'Telefona yükle', copy: 'Linki kopyala', copied: 'Kopyalandı', noCopy: 'Kopyalanamadı', ok: 'Tamam', note: 'Bu adımlar görünmüyorsa linki kopyalayıp {n} ile aç.',
+    ios: ['Safari’de <b>Paylaş</b> düğmesine bas. Görmüyorsan önce <b>•••</b> menüsünü aç.', 'Listeyi kaydır, <b>Ana Ekrana Ekle</b>’yi seç ve <b>Ekle</b>’ye bas.'],
+    android: ['Tarayıcının <b>menüsünü</b> aç. Chrome’da sağ üstteki üç noktadır.', '<b>Uygulamayı yükle</b> veya <b>Ana ekrana ekle</b>’yi seç.'], open: 'Ana ekrandaki <b>{n}</b> ikonunu aç, telefonu yan çevir.',
+  },
+  en: {
+    chars: ['Choose your hero', 'Choose', 'Hero'], lang: 'English', start: 'Start game', cont: 'Continue where I left off', contNone: 'No saved game', howTo: 'How to play', best: 'High scores', settings: 'Settings', back: 'Back', menu: 'Main menu',
+    language: 'Language', auto: 'Phone language', sound: 'Game sounds', voice: 'Narration', noVoice: 'No voice for this language', music: 'Music', on: 'On', off: 'Off',
+    fresh: 'Starting a new game deletes your saved game.', yes: 'Start new game',
+    level: 'Stage', date: 'Date', score: 'Score', none: 'No scores yet. Set the first record!', rank: 'You are number {n} in the top 5!', noRank: 'You did not make the top 5 scores so far.',
+    paused: 'Paused', resume: 'Resume', won: '{she} is free!', again: 'Play again', over: '{he} is down', retry: 'Try this stage again', done1: 'Floor 1 complete!', more: 'More floors coming soon.',
+    floor: 'Floor {n}', foes: 'Enemies: {n}', goDoor: 'Go to the door', findDoor: 'Find the door', skip: 'Skip', loading: 'Loading…', turn: 'Turn your phone sideways', turnText: 'Dragon is played in landscape.',
+    no3d: 'This device cannot show 3D', no3dText: 'WebGL2 is off in this browser. Try an up-to-date Safari or Chrome.', film: 'Watch the floor 1 film',
+    levels: [['Dance with snakes', 'Run when a snake hisses, find the door under the bushes'], ['Eagles fly high', 'Run from the shadow when an eagle screams, then blast it on the ground'], ['Big fish eats small fish', 'When a fish opens its mouth, get out of its way. Sand is safe'], ['Call the bear uncle', 'The big bear leaves you alone unless a blast goes off near him'], ['King of the forest', 'When the king roars, move away and hide in the tall grass'], ['Wolves’ feast', 'When the leader howls the pack stands still: run, and use the plates of meat'], ['Guard regiment', 'Stay out of the lantern light. If they see you, turn a corner'], ['Knights of Rhodes', 'The shield stops blasts from the front. Strike from behind or the side'], ['The chimney is on fire', 'Keep away from glowing chimneys, step aside when a dragon breathes in'], ['Last breath', 'Papa Dragon is tired after he lands. Drop your bomb then']],
+    intro: ['The Land of Light: Princess {she} and brave {he}…', 'The dragon has taken {she}!', 'It locked {she} in the tower of its castle.', '{he} found the way to the tower: “Hold on {she}, I’m coming!”'],
+    stage1: ['{he} has reached the meadow.', 'When a snake hisses, get out of its way. It strikes at once!', 'Blast the bushes, the door is under one of them.'],
+    stage3: ['{he} is in the river.', 'When a fish opens its mouth, get out of its way!', 'On the sand islands the fish can’t touch you.'],
+    stage4: ['{he} is on the bridge.', 'The big bear won’t touch you unless a bomb goes off near him.', 'When a young bear roars, get out of its way!'],
+    stage5: ['{he} has entered the forest.', 'When the king roars, all the lions run to where you are!', 'Hide in the tall grass, the lions can’t see you there.', 'When a lioness crouches, get out of her way, she’s about to leap!'],
+    stage6: ['{he} has entered the palace garden.', 'When the leader howls the pack stands still. Drop a bomb and run!', 'When the howl ends, they all come after you!', 'A wolf that sees the meat forgets about you.'],
+    stage7: ['{he} has entered the castle.', 'Step into the lantern light and the guard sees you!', 'Turn a corner and shake them off.', 'Come up from behind and drop your bomb.'],
+    stage8: ['{he} has entered the hall of the knights.', 'The shield stops blasts from the front. Strike from behind!', 'When a knight charges, step aside. He hits the wall and gets dizzy!'],
+    stage9: ['{he} has entered the dragons’ forge.', 'When a chimney glows, back off, it’s about to erupt!', 'When a baby dragon breathes in, get out of its way!', 'When the mother roars, all the chimneys erupt at once!'],
+    stage10: ['{he} is on the tower roof. {she} is there!', 'When Papa Dragon breathes in, get out of his way!', 'When he takes off, run from the glowing spot!', 'He is tired after landing. Drop your bomb then!'],
+    swap: 'Switch player', share: ['Share result', 'Share', 'Save picture', 'No. {n} among all players!'], world: ['All players: top 3', 'Name', 'Your scores'], arena: ['Hardest one-stage game', 'Hardest game', 'All the animals are here, the dragon waits at the bottom right'], shout: 'Stop!', halt: 'Stopppp!', diff: ['Difficulty level', 'Difficulty'], hard: 'Hard', normal: 'Normal',
+    stage2: ['{he} has reached the rocks.', 'When an eagle screams, leave the marked spot!'],
+    climb1: ['Floor 1 cleared! 2 floors left to {she}.'], climb2: ['Floor 2 cleared! {she} is just above.'],
+    finale: ['The dragon is beaten, only the last lock is left.', '{he} opened the lock!', '{she}: “Your heart is beating so fast, {he}.”', 'And morning came again to the Land of Light. THE END'],
+    road: 'The road to {she}', stage: 'Stage {n}', setOff: 'Set off',
+    fight: ['Dance with the snakes', 'Challenge the eagles', 'Battle the fish', 'Call the bear uncle', 'Fight the lions, if you can!', 'Challenge the wolves', 'Storm the room full of guards', 'Challenge the knights', 'Don’t fear the dragons, go in', 'Come on then, Papa Dragon!'],
+    cross: 'Will you swim across or take the bridge?', fall: ['The bear threw {he} off the bridge!', 'Now he has to swim among the fish.'],
+    uncle: 'Uncle!',
+    stages: ['Dance with snakes', 'Eagles fly high', 'Big fish eats small fish', 'Call the bear uncle', 'King of the forest', 'Wolves’ feast', 'Guard regiment', 'Knights of Rhodes', 'The chimney is on fire', 'Last breath'],
+    how: ['Drag your finger on the left side to make {he} walk.', 'Tap the right side to drop a bomb, then move away fast.', 'The blast breaks bushes and crystals. Collect the powers inside.', 'Beat enemies with the blast too. Don’t touch them or the flames!', 'When all are gone, find the hidden door and go through it. You have three lives!', 'After each stage, {he} moves a little closer to {she} on the map.'],
+    powers: ['Extra bomb: you can drop one more bomb at the same time.', 'Stronger fire: the blast reaches one square further each way.', 'Speed: {he} runs faster.', 'Shield: it protects you from one hit.', 'Extra life: you gain one more life.', 'Points: every bush or crystal you break is 10, every power is 50. On Hard, 1.5 times as much.'],
+    keys: ['Press the arrow keys to make {he} walk.', 'Press space to drop a bomb, then move away fast.'],
+    install: 'Install', copy: 'Copy link', copied: 'Copied', noCopy: 'Could not copy', ok: 'OK', note: 'If you don’t see these steps, copy the link and open it in {n}.',
+    ios: ['Tap <b>Share</b> in Safari. If you don’t see it, open the <b>•••</b> menu first.', 'Scroll the list, choose <b>Add to Home Screen</b> and tap <b>Add</b>.'],
+    android: ['Open the browser <b>menu</b>. In Chrome it is the three dots at the top right.', 'Choose <b>Install app</b> or <b>Add to Home screen</b>.'], open: 'Open the <b>{n}</b> icon on your home screen and turn the phone sideways.',
+  },
+  de: {
+    chars: ['Wähle deinen Helden', 'Wählen', 'Held'], lang: 'Deutsch', start: 'Spiel starten', cont: 'Weiterspielen', contNone: 'Kein Spielstand', howTo: 'So wird gespielt', best: 'Bestenliste', settings: 'Einstellungen', back: 'Zurück', menu: 'Hauptmenü',
+    language: 'Sprache', auto: 'Sprache des Telefons', sound: 'Spielgeräusche', voice: 'Erzählstimme', noVoice: 'Keine Stimme für diese Sprache', music: 'Musik', on: 'An', off: 'Aus',
+    fresh: 'Ein neues Spiel löscht deinen Spielstand.', yes: 'Neues Spiel starten',
+    level: 'Etappe', date: 'Datum', score: 'Punkte', none: 'Noch keine Punkte. Hol dir den ersten Rekord!', rank: 'Du bist auf Platz {n} der besten 5!', noRank: 'Du hast es nicht unter die bisher besten 5 geschafft.',
+    paused: 'Pause', resume: 'Weiter', won: '{she} ist frei!', again: 'Noch einmal', over: '{he} ist gefallen', retry: 'Etappe noch einmal', done1: 'Etage 1 geschafft!', more: 'Weitere Etagen folgen bald.',
+    floor: 'Etage {n}', foes: 'Gegner: {n}', goDoor: 'Geh zur Tür', findDoor: 'Finde die Tür', skip: 'Weiter', loading: 'Wird geladen…', turn: 'Dreh dein Telefon quer', turnText: 'Dragon wird im Querformat gespielt.',
+    no3d: 'Dieses Gerät kann kein 3D anzeigen', no3dText: 'WebGL2 ist in diesem Browser aus. Versuche es mit aktuellem Safari oder Chrome.', film: 'Film zu Etage 1 ansehen',
+    levels: [['Tanz mit den Schlangen', 'Lauf weg, wenn eine Schlange zischt, finde die Tür unter den Büschen'], ['Adler fliegen hoch', 'Flieh vor dem Schatten, wenn ein Adler schreit, und spreng ihn am Boden'], ['Große Fische fressen kleine', 'Reißt ein Fisch das Maul auf, weich aus. Auf Sand bist du sicher'], ['Sag Onkel zum Bären', 'Der große Bär lässt dich in Ruhe, solange neben ihm nichts explodiert'], ['König des Waldes', 'Brüllt der König, lauf weg und versteck dich im hohen Gras'], ['Festmahl der Wölfe', 'Heult der Anführer, bleibt das Rudel stehen: lauf und nutze die Fleischteller'], ['Wachregiment', 'Meide das Laternenlicht. Wirst du gesehen, lauf um die Ecke'], ['Ritter von Rhodos', 'Der Schild hält Explosionen von vorn ab. Triff von hinten oder der Seite'], ['Feuer im Kamin', 'Weg von glühenden Kaminen, weich aus, wenn ein Drache einatmet'], ['Letzter Atemzug', 'Nach der Landung ist Papa Drache müde. Leg dann deine Bombe']],
+    intro: ['Das Land des Lichts: Prinzessin {she} und der tapfere {he}…', 'Der Drache hat {she} entführt!', 'Er sperrte {she} in den Turm seiner Burg.', '{he} fand den Weg zum Turm: „Halte durch, {she}, ich komme!“'],
+    stage1: ['{he} hat die Wiese erreicht.', 'Zischt eine Schlange, geh aus dem Weg. Sie greift sofort an!', 'Spreng die Büsche, unter einem ist die Tür.'],
+    stage3: ['{he} ist im Fluss.', 'Reißt ein Fisch das Maul auf, weich ihm aus!', 'Auf den Sandinseln erreichen dich die Fische nicht.'],
+    stage4: ['{he} ist auf der Brücke.', 'Der große Bär tut dir nichts, solange neben ihm keine Bombe hochgeht.', 'Brüllt ein junger Bär, lauf aus seinem Weg!'],
+    stage5: ['{he} ist im Wald.', 'Brüllt der König, rennen alle Löwen zu dir!', 'Versteck dich im hohen Gras, dort sehen dich die Löwen nicht.', 'Duckt sich eine Löwin, geh aus dem Weg, gleich springt sie!'],
+    stage6: ['{he} ist im Schlossgarten.', 'Heult der Anführer, steht das Rudel still. Leg eine Bombe und lauf!', 'Endet das Heulen, jagen dich alle!', 'Sieht ein Wolf das Fleisch, vergisst er dich.'],
+    stage7: ['{he} ist im Schloss.', 'Im Laternenlicht sieht dich die Wache!', 'Lauf um die Ecke und häng sie ab.', 'Schleich dich von hinten an und leg deine Bombe.'],
+    stage8: ['{he} ist im Saal der Ritter.', 'Der Schild hält Explosionen von vorn ab. Triff von hinten!', 'Stürmt ein Ritter los, weich aus. Er prallt gegen die Wand!'],
+    stage9: ['{he} ist in der Drachenschmiede.', 'Glüht ein Kamin, geh weg, gleich spuckt er Feuer!', 'Atmet ein Drachenkind ein, geh aus dem Weg!', 'Brüllt die Mutter, brechen alle Kamine zugleich aus!'],
+    stage10: ['{he} ist auf dem Turmdach. Dort ist {she}!', 'Atmet Papa Drache ein, lauf aus dem Weg!', 'Hebt er ab, lauf weg von der glühenden Stelle!', 'Nach der Landung ist er müde. Leg dann deine Bombe!'],
+    swap: 'Spieler wechseln', share: ['Ergebnis teilen', 'Teilen', 'Bild speichern', 'Platz {n} unter allen Spielern!'], world: ['Alle Spieler: Top 3', 'Name', 'Deine Punkte'], arena: ['Schwerstes Spiel, eine Etappe', 'Schwerstes Spiel', 'Alle Tiere sind hier, der Drache wartet unten rechts'], shout: 'Halt!', halt: 'Haaalt!', diff: ['Schwierigkeit', 'Stufe'], hard: 'Schwer', normal: 'Normal',
+    stage2: ['{he} hat die Felsen erreicht.', 'Wenn ein Adler schreit, verlass die markierte Stelle!'],
+    climb1: ['Etage 1 geschafft! Noch 2 Etagen bis {she}.'], climb2: ['Etage 2 geschafft! {she} ist gleich oben.'],
+    finale: ['Der Drache ist besiegt, nur ein Schloss bleibt noch.', '{he} hat das Schloss geöffnet!', '{she}: „Dein Herz schlägt so schnell, {he}.“', 'Und im Land des Lichts wurde es wieder Morgen. ENDE'],
+    road: 'Der Weg zu {she}', stage: 'Etappe {n}', setOff: 'Aufbrechen',
+    fight: ['Tanz mit den Schlangen', 'Fordere die Adler heraus', 'Kämpf mit den Fischen', 'Sag Onkel zum Bären', 'Kämpf mit den Löwen, wenn du kannst!', 'Fordere die Wölfe heraus', 'Stürm den Raum voller Wachen', 'Fordere die Ritter heraus', 'Keine Angst vor Drachen, geh rein', 'Komm nur her, Papa Drache!'],
+    cross: 'Willst du schwimmen oder über die Brücke gehen?', fall: ['Der Bär hat {he} von der Brücke geworfen!', 'Jetzt muss er durch die Fische schwimmen.'],
+    uncle: 'Onkel!',
+    stages: ['Tanz mit den Schlangen', 'Adler fliegen hoch', 'Große Fische fressen kleine', 'Sag Onkel zum Bären', 'König des Waldes', 'Festmahl der Wölfe', 'Wachregiment', 'Ritter von Rhodos', 'Feuer im Kamin', 'Letzter Atemzug'],
+    how: ['Zieh links mit dem Finger, dann läuft {he}.', 'Tippe rechts, um eine Bombe abzulegen, und lauf schnell weg.', 'Die Explosion zerbricht Büsche und Kristalle. Sammle die Kräfte darin.', 'Besiege auch Gegner mit der Explosion. Berühre weder sie noch die Flammen!', 'Sind alle weg, finde die geheime Tür und geh hindurch. Du hast drei Leben!', 'Nach jeder Etappe kommt {he} {she} auf der Karte ein Stück näher.'],
+    powers: ['Extra-Bombe: Du kannst eine Bombe mehr gleichzeitig ablegen.', 'Stärkeres Feuer: Die Explosion reicht in jede Richtung ein Feld weiter.', 'Tempo: {he} läuft schneller.', 'Schutzschild: Er schützt dich vor einem Treffer.', 'Extraleben: Du bekommst ein Leben dazu.', 'Punkte: Jeder Busch oder Kristall bringt 10, jede Kraft 50 Punkte. Auf Schwer 1,5-mal so viel.'],
+    keys: ['Drück die Pfeiltasten, dann läuft {he}.', 'Leg mit der Leertaste eine Bombe ab und lauf schnell weg.'],
+    install: 'Installieren', copy: 'Link kopieren', copied: 'Kopiert', noCopy: 'Kopieren fehlgeschlagen', ok: 'OK', note: 'Siehst du diese Schritte nicht, kopiere den Link und öffne ihn in {n}.',
+    ios: ['Tippe in Safari auf <b>Teilen</b>. Falls es fehlt, öffne zuerst das Menü <b>•••</b>.', 'Scrolle, wähle <b>Zum Home-Bildschirm</b> und tippe auf <b>Hinzufügen</b>.'],
+    android: ['Öffne das <b>Menü</b> des Browsers. In Chrome sind es die drei Punkte oben rechts.', 'Wähle <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.'], open: 'Öffne das Symbol <b>{n}</b> auf dem Startbildschirm und dreh das Telefon quer.',
+  },
+  fr: {
+    chars: ['Choisis ton héros', 'Choisir', 'Héros'], lang: 'Français', start: 'Commencer', cont: 'Reprendre la partie', contNone: 'Aucune partie enregistrée', howTo: 'Comment jouer', best: 'Meilleurs scores', settings: 'Réglages', back: 'Retour', menu: 'Menu principal',
+    language: 'Langue', auto: 'Langue du téléphone', sound: 'Sons du jeu', voice: 'Narration', noVoice: 'Pas de voix dans cette langue', music: 'Musique', on: 'Oui', off: 'Non',
+    fresh: 'Une nouvelle partie efface la partie enregistrée.', yes: 'Nouvelle partie',
+    level: 'Étape', date: 'Date', score: 'Score', none: 'Aucun score. À toi le premier record !', rank: 'Tu es numéro {n} du top 5 !', noRank: 'Tu n’es pas entré dans le top 5 des scores.',
+    paused: 'Pause', resume: 'Continuer', won: '{she} est libre !', again: 'Rejouer', over: '{he} est tombé', retry: 'Réessayer cette étape', done1: 'Étage 1 terminé !', more: 'D’autres étages arrivent bientôt.',
+    floor: 'Étage {n}', foes: 'Ennemis : {n}', goDoor: 'Va à la porte', findDoor: 'Trouve la porte', skip: 'Passer', loading: 'Chargement…', turn: 'Tourne ton téléphone', turnText: 'Dragon se joue à l’horizontale.',
+    no3d: 'Cet appareil n’affiche pas la 3D', no3dText: 'WebGL2 est désactivé. Essaie avec Safari ou Chrome à jour.', film: 'Voir le film de l’étage 1',
+    levels: [['Danse avec les serpents', 'Fuis quand un serpent siffle, trouve la porte sous les buissons'], ['Les aigles volent haut', 'Fuis l’ombre quand un aigle crie, puis fais-le sauter au sol'], ['Le gros poisson mange le petit', 'Quand un poisson ouvre la gueule, écarte-toi. Le sable est sûr'], ['Dis tonton à l’ours', 'Le grand ours te laisse tranquille si rien n’explose près de lui'], ['Le roi de la forêt', 'Quand le roi rugit, change de place et cache-toi dans les hautes herbes'], ['Le festin des loups', 'Quand le chef hurle, la meute s’arrête : cours et sers-toi des plats de viande'], ['Le régiment des gardes', 'Évite la lumière des lanternes. Si on te voit, tourne au coin'], ['Les chevaliers de Rhodes', 'Le bouclier arrête les explosions de face. Frappe par-derrière ou de côté'], ['Le feu à la cheminée', 'Fuis les cheminées rougies, écarte-toi quand un dragon inspire'], ['Dernier souffle', 'Papa Dragon est fatigué après s’être posé. Lâche ta bombe à ce moment']],
+    intro: ['Le Pays de la Lumière : la princesse {she} et le brave {he}…', 'Le dragon a enlevé {she} !', 'Il l’a enfermée dans la tour de son château.', '{he} a trouvé le chemin de la tour : « Tiens bon {she}, j’arrive ! »'],
+    stage1: ['{he} est arrivé dans la prairie.', 'Quand un serpent siffle, écarte-toi : il attaque aussitôt !', 'Fais sauter les buissons, la porte est sous l’un d’eux.'],
+    stage3: ['{he} est dans la rivière.', 'Quand un poisson ouvre la gueule, écarte-toi !', 'Sur les îlots de sable, les poissons ne peuvent rien.'],
+    stage4: ['{he} est sur le pont.', 'Le grand ours ne te touche pas si aucune bombe n’explose près de lui.', 'Quand un jeune ours rugit, écarte-toi !'],
+    stage5: ['{he} est entré dans la forêt.', 'Quand le roi rugit, tous les lions courent vers toi !', 'Cache-toi dans les hautes herbes, les lions ne t’y voient pas.', 'Quand une lionne se tapit, écarte-toi, elle va bondir !'],
+    stage6: ['{he} est entré dans le jardin du palais.', 'Quand le chef hurle, la meute s’arrête. Pose ta bombe et cours !', 'Le hurlement fini, ils te poursuivent tous !', 'Le loup qui voit la viande t’oublie.'],
+    stage7: ['{he} est entré dans le château.', 'Dans la lumière de la lanterne, le garde te voit !', 'Tourne au coin et sème-le.', 'Approche par-derrière et pose ta bombe.'],
+    stage8: ['{he} est entré dans la salle des chevaliers.', 'Le bouclier arrête les explosions de face. Frappe par-derrière !', 'Quand il charge, écarte-toi. Il heurte le mur, étourdi !'],
+    stage9: ['{he} est entré dans la forge des dragons.', 'Quand une cheminée rougit, recule, elle va cracher du feu !', 'Quand un bébé dragon inspire, écarte-toi !', 'Quand la mère rugit, toutes les cheminées débordent !'],
+    stage10: ['{he} est sur le toit de la tour. {she} est là !', 'Quand Papa Dragon inspire, fuis !', 'Quand il s’envole, quitte la zone rouge !', 'Une fois posé, il est fatigué. Lâche ta bombe !'],
+    swap: 'Changer de joueur', share: ['Partager le résultat', 'Partager', 'Enregistrer l’image', 'N° {n} parmi tous les joueurs !'], world: ['Tous les joueurs : top 3', 'Nom', 'Tes scores'], arena: ['Le plus dur, en une étape', 'Le jeu le plus dur', 'Tous les animaux sont là, le dragon attend en bas à droite'], shout: 'Halte !', halt: 'Haaalte !', diff: ['Niveau de difficulté', 'Niveau'], hard: 'Difficile', normal: 'Normal',
+    stage2: ['{he} est arrivé aux rochers.', 'Quand un aigle crie, quitte l’endroit marqué !'],
+    climb1: ['Étage 1 terminé ! Encore 2 étages jusqu’à {she}.'], climb2: ['Étage 2 terminé ! {she} est juste au-dessus.'],
+    finale: ['Le dragon est vaincu, il reste une dernière serrure.', '{he} a ouvert la serrure !', '{she} : « Ton cœur bat si vite, {he}. »', 'Et le matin revint au Pays de la Lumière. FIN'],
+    road: 'Le chemin vers {she}', stage: 'Étape {n}', setOff: 'En route',
+    fight: ['Danse avec les serpents', 'Défie les aigles', 'Affronte les poissons', 'Dis tonton à l’ours', 'Combats les lions, si tu peux !', 'Défie les loups', 'Fonce dans la salle des gardes', 'Défie les chevaliers', 'N’aie pas peur des dragons, entre', 'Viens donc, Papa Dragon !'],
+    cross: 'Tu traverses à la nage ou par le pont ?', fall: ['L’ours a jeté {he} du pont !', 'Il doit maintenant nager parmi les poissons.'],
+    uncle: 'Tonton !',
+    stages: ['Danse avec les serpents', 'Les aigles volent haut', 'Le gros poisson mange le petit', 'Dis tonton à l’ours', 'Le roi de la forêt', 'Le festin des loups', 'Le régiment des gardes', 'Les chevaliers de Rhodes', 'Le feu à la cheminée', 'Dernier souffle'],
+    how: ['Glisse ton doigt à gauche pour faire marcher {he}.', 'Touche à droite pour poser une bombe, puis éloigne-toi vite.', 'L’explosion brise les buissons et les cristaux. Ramasse les pouvoirs cachés.', 'Bats aussi les ennemis avec l’explosion. Ne touche ni eux ni les flammes !', 'Quand il n’en reste plus, trouve la porte cachée et passe-la. Tu as trois vies !', 'Après chaque étape, {he} se rapproche {she.d} sur la carte.'],
+    powers: ['Bombe en plus : tu peux poser une bombe de plus à la fois.', 'Feu plus fort : l’explosion va une case plus loin de chaque côté.', 'Vitesse : {he} court plus vite.', 'Bouclier : il te protège d’un coup.', 'Vie en plus : tu gagnes une vie.', 'Points : chaque buisson ou cristal brisé vaut 10, chaque pouvoir 50. En Difficile, 1,5 fois plus.'],
+    keys: ['Appuie sur les flèches pour faire marcher {he}.', 'Appuie sur espace pour poser une bombe, puis éloigne-toi vite.'],
+    install: 'Installer', copy: 'Copier le lien', copied: 'Copié', noCopy: 'Copie impossible', ok: 'OK', note: 'Si tu ne vois pas ces étapes, copie le lien et ouvre-le dans {n}.',
+    ios: ['Dans Safari, touche <b>Partager</b>. Sinon, ouvre d’abord le menu <b>•••</b>.', 'Fais défiler, choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.'],
+    android: ['Ouvre le <b>menu</b> du navigateur. Dans Chrome, ce sont les trois points en haut à droite.', 'Choisis <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.'], open: 'Ouvre l’icône <b>{n}</b> sur l’écran d’accueil et tourne le téléphone.',
+  },
+  es: {
+    chars: ['Elige tu héroe', 'Elegir', 'Héroe'], lang: 'Español', start: 'Empezar a jugar', cont: 'Seguir donde lo dejé', contNone: 'No hay partida guardada', howTo: 'Cómo se juega', best: 'Mejores puntuaciones', settings: 'Ajustes', back: 'Volver', menu: 'Menú principal',
+    language: 'Idioma', auto: 'Idioma del teléfono', sound: 'Sonidos del juego', voice: 'Narración', noVoice: 'No hay voz en este idioma', music: 'Música', on: 'Sí', off: 'No',
+    fresh: 'Si empiezas de nuevo se borra tu partida guardada.', yes: 'Empezar de nuevo',
+    level: 'Etapa', date: 'Fecha', score: 'Puntos', none: 'Aún no hay puntos. ¡Consigue el primer récord!', rank: '¡Estás en el puesto {n} de los 5 mejores!', noRank: 'No has entrado en las 5 mejores puntuaciones.',
+    paused: 'En pausa', resume: 'Continuar', won: '¡{she} está libre!', again: 'Jugar otra vez', over: '{he} ha caído', retry: 'Repetir esta etapa', done1: '¡Piso 1 completado!', more: 'Pronto habrá más pisos.',
+    floor: 'Piso {n}', foes: 'Enemigos: {n}', goDoor: 'Ve a la puerta', findDoor: 'Busca la puerta', skip: 'Saltar', loading: 'Cargando…', turn: 'Gira el teléfono', turnText: 'Dragon se juega en horizontal.',
+    no3d: 'Este dispositivo no muestra 3D', no3dText: 'WebGL2 está desactivado. Prueba con Safari o Chrome actualizado.', film: 'Ver la película del piso 1',
+    levels: [['Baile con serpientes', 'Huye cuando silbe una serpiente, busca la puerta bajo los arbustos'], ['Las águilas vuelan alto', 'Huye de la sombra cuando grite un águila y vuélala en el suelo'], ['El pez grande se come al chico', 'Si un pez abre la boca, apártate. En la arena estás a salvo'], ['Llama tío al oso', 'El oso grande no te toca si nada explota cerca de él'], ['El rey del bosque', 'Cuando ruja el rey, cambia de sitio y escóndete en la hierba alta'], ['Banquete de lobos', 'Cuando aúlla el jefe, la manada se para: corre y usa los platos de carne'], ['Regimiento de guardias', 'Evita la luz del farol. Si te ven, dobla la esquina'], ['Los caballeros de Rodas', 'El escudo para las explosiones de frente. Ataca por detrás o de lado'], ['Arde la chimenea', 'Aléjate de las chimeneas al rojo y apártate si un dragón toma aire'], ['Último aliento', 'Papá Dragón se cansa al aterrizar. Suelta entonces tu bomba']],
+    intro: ['El País de la Luz: la princesa {she} y el valiente {he}…', '¡El dragón ha raptado a {she}!', 'La encerró en la torre de su castillo.', '{he} encontró el camino a la torre: «¡Aguanta, {she}, ya voy!»'],
+    stage1: ['{he} ha llegado al prado.', 'Cuando silbe una serpiente, apártate: ¡ataca enseguida!', 'Vuela los arbustos, la puerta está bajo uno de ellos.'],
+    stage3: ['{he} está en el río.', '¡Si un pez abre la boca, apártate!', 'En las islas de arena los peces no te alcanzan.'],
+    stage4: ['{he} está en el puente.', 'El oso grande no te toca si no explota una bomba cerca de él.', '¡Cuando ruja un oso joven, apártate!'],
+    stage5: ['{he} ha entrado en el bosque.', '¡Cuando ruge el rey, todos los leones corren hacia ti!', 'Escóndete en la hierba alta, allí los leones no te ven.', '¡Si una leona se agacha, apártate, va a saltar!'],
+    stage6: ['{he} ha entrado en el jardín del palacio.', 'Cuando aúlla el jefe, la manada se para. ¡Pon la bomba y corre!', '¡Al acabar el aullido, todos van a por ti!', 'El lobo que ve la carne se olvida de ti.'],
+    stage7: ['{he} ha entrado en el castillo.', '¡Si entras en la luz del farol, el guardia te ve!', 'Dobla la esquina y despístalo.', 'Acércate por detrás y pon tu bomba.'],
+    stage8: ['{he} ha entrado en la sala de los caballeros.', 'El escudo para las explosiones de frente. ¡Ataca por detrás!', 'Si carga, apártate. ¡Choca con la pared y se marea!'],
+    stage9: ['{he} ha entrado en la fragua de los dragones.', '¡Si una chimenea se pone roja, aléjate, va a escupir fuego!', '¡Si una cría de dragón toma aire, apártate!', '¡Cuando ruge la madre, estallan todas las chimeneas!'],
+    stage10: ['{he} está en el tejado de la torre. ¡Allí está {she}!', '¡Cuando Papá Dragón tome aire, apártate!', '¡Cuando alce el vuelo, sal de la zona roja!', 'Al aterrizar se cansa. ¡Suelta entonces tu bomba!'],
+    swap: 'Cambiar de jugador', share: ['Compartir resultado', 'Compartir', 'Guardar imagen', '¡Puesto {n} entre todos los jugadores!'], world: ['Todos los jugadores: top 3', 'Nombre', 'Tus puntos'], arena: ['El más difícil, en una etapa', 'El juego más difícil', 'Todos los animales están aquí, el dragón espera abajo a la derecha'], shout: '¡Alto!', halt: '¡Aaalto!', diff: ['Nivel de dificultad', 'Nivel'], hard: 'Difícil', normal: 'Normal',
+    stage2: ['{he} ha llegado a las rocas.', '¡Cuando grite un águila, sal del lugar marcado!'],
+    climb1: ['¡Piso 1 superado! Quedan 2 pisos hasta {she}.'], climb2: ['¡Piso 2 superado! {she} está justo arriba.'],
+    finale: ['El dragón ha caído, solo queda la última cerradura.', '¡{he} abrió la cerradura!', '{she}: «Tu corazón late muy rápido, {he}.»', 'Y volvió a amanecer en el País de la Luz. FIN'],
+    road: 'El camino hacia {she}', stage: 'Etapa {n}', setOff: 'En marcha',
+    fight: ['Baila con las serpientes', 'Desafía a las águilas', 'Lucha contra los peces', 'Llama tío al oso', 'Lucha con los leones, ¡si puedes!', 'Desafía a los lobos', 'Irrumpe en la sala de guardias', 'Desafía a los caballeros', 'No temas a los dragones, entra', '¡Ven aquí, Papá Dragón!'],
+    cross: '¿Cruzas nadando o por el puente?', fall: ['¡El oso tiró a {he} del puente!', 'Ahora tiene que nadar entre los peces.'],
+    uncle: '¡Tío!',
+    stages: ['Baile con serpientes', 'Las águilas vuelan alto', 'El pez grande se come al chico', 'Llama tío al oso', 'El rey del bosque', 'Banquete de lobos', 'Regimiento de guardias', 'Los caballeros de Rodas', 'Arde la chimenea', 'Último aliento'],
+    how: ['Desliza el dedo a la izquierda y {he} caminará.', 'Toca a la derecha para dejar una bomba y aléjate rápido.', 'La explosión rompe arbustos y cristales. Recoge los poderes que salen.', 'Vence también a los enemigos con la explosión. ¡No los toques, ni a las llamas!', 'Cuando no quede ninguno, busca la puerta oculta y crúzala. ¡Tienes tres vidas!', 'Después de cada etapa, {he} se acerca un poco más a {she} en el mapa.'],
+    powers: ['Bomba extra: puedes dejar una bomba más a la vez.', 'Fuego más fuerte: la explosión llega una casilla más lejos en cada dirección.', 'Velocidad: {he} corre más rápido.', 'Escudo: te protege de un golpe.', 'Vida extra: ganas una vida más.', 'Puntos: cada arbusto o cristal roto da 10 y cada poder, 50. En Difícil, 1,5 veces más.'],
+    keys: ['Pulsa las flechas y {he} caminará.', 'Pulsa espacio para dejar una bomba y aléjate rápido.'],
+    install: 'Instalar', copy: 'Copiar enlace', copied: 'Copiado', noCopy: 'No se pudo copiar', ok: 'Vale', note: 'Si no ves estos pasos, copia el enlace y ábrelo en {n}.',
+    ios: ['En Safari, toca <b>Compartir</b>. Si no lo ves, abre antes el menú <b>•••</b>.', 'Baja en la lista, elige <b>Añadir a pantalla de inicio</b> y toca <b>Añadir</b>.'],
+    android: ['Abre el <b>menú</b> del navegador. En Chrome son los tres puntos de arriba a la derecha.', 'Elige <b>Instalar aplicación</b> o <b>Añadir a pantalla de inicio</b>.'], open: 'Abre el icono <b>{n}</b> en la pantalla de inicio y gira el teléfono.',
+  },
+  pt: {
+    chars: ['O teu herói', 'Escolher', 'Herói'], lang: 'Português', start: 'Começar a jogar', cont: 'Continuar onde parei', contNone: 'Sem jogo guardado', howTo: 'Como se joga', best: 'Melhores pontuações', settings: 'Definições', back: 'Voltar', menu: 'Menu principal',
+    language: 'Idioma', auto: 'Idioma do telemóvel', sound: 'Sons do jogo', voice: 'Narração', noVoice: 'Sem voz neste idioma', music: 'Música', on: 'Sim', off: 'Não',
+    fresh: 'Um jogo novo apaga o jogo guardado.', yes: 'Começar jogo novo',
+    level: 'Etapa', date: 'Data', score: 'Pontos', none: 'Ainda não há pontos. Faz o primeiro recorde!', rank: 'Estás em {n}.º lugar no top 5!', noRank: 'Não entraste nas 5 melhores pontuações.',
+    paused: 'Em pausa', resume: 'Continuar', won: '{she} está livre!', again: 'Jogar outra vez', over: '{he} caiu', retry: 'Repetir esta etapa', done1: 'Piso 1 concluído!', more: 'Mais pisos em breve.',
+    floor: 'Piso {n}', foes: 'Inimigos: {n}', goDoor: 'Vai até à porta', findDoor: 'Encontra a porta', skip: 'Saltar', loading: 'A carregar…', turn: 'Roda o telemóvel', turnText: 'Dragon joga-se na horizontal.',
+    no3d: 'Este dispositivo não mostra 3D', no3dText: 'O WebGL2 está desligado. Tenta com o Safari ou Chrome atualizado.', film: 'Ver o filme do piso 1',
+    levels: [['Dança com serpentes', 'Foge quando a cobra silvar, encontra a porta sob os arbustos'], ['As águias voam alto', 'Foge da sombra quando uma águia gritar e rebenta-a no chão'], ['O peixe grande come o pequeno', 'Se um peixe abrir a boca, sai da frente. Na areia estás a salvo'], ['Chama tio ao urso', 'O urso grande não te toca se nada explodir perto dele'], ['O rei da floresta', 'Quando o rei rugir, muda de sítio e esconde-te na erva alta'], ['Banquete dos lobos', 'Quando o chefe uiva, a alcateia para: corre e usa os pratos de carne'], ['Regimento da guarda', 'Evita a luz da lanterna. Se te virem, vira a esquina'], ['Os cavaleiros de Rodes', 'O escudo trava explosões de frente. Ataca por trás ou de lado'], ['Fogo na chaminé', 'Afasta-te das chaminés em brasa e desvia-te quando um dragão inspira'], ['Último suspiro', 'O Papá Dragão cansa-se ao aterrar. Larga a bomba nesse momento']],
+    intro: ['O País da Luz: a princesa {she} e o valente {he}…', 'O dragão raptou {she}!', 'Prendeu-a na torre do seu castelo.', '{he} encontrou o caminho para a torre: “Aguenta, {she}, vou a caminho!”'],
+    stage1: ['{he} chegou ao prado.', 'Quando a cobra silvar, sai da frente: ataca logo!', 'Rebenta os arbustos, a porta está debaixo de um deles.'],
+    stage3: ['{he} está no rio.', 'Se um peixe abrir a boca, sai da frente!', 'Nas ilhas de areia os peixes não te tocam.'],
+    stage4: ['{he} está na ponte.', 'O urso grande não te toca se nenhuma bomba explodir perto dele.', 'Quando um urso jovem rugir, sai da frente!'],
+    stage5: ['{he} entrou na floresta.', 'Quando o rei ruge, todos os leões correm para ti!', 'Esconde-te na erva alta, lá os leões não te veem.', 'Se uma leoa se agachar, sai da frente, ela vai saltar!'],
+    stage6: ['{he} entrou no jardim do palácio.', 'Quando o chefe uiva, a alcateia para. Larga a bomba e corre!', 'Quando o uivo acaba, vêm todos atrás de ti!', 'O lobo que vê a carne esquece-se de ti.'],
+    stage7: ['{he} entrou no castelo.', 'Se entrares na luz da lanterna, o guarda vê-te!', 'Vira a esquina e despista-o.', 'Aproxima-te por trás e larga a bomba.'],
+    stage8: ['{he} entrou no salão dos cavaleiros.', 'O escudo trava explosões de frente. Ataca por trás!', 'Quando ele investe, desvia-te. Bate na parede e fica tonto!'],
+    stage9: ['{he} entrou na forja dos dragões.', 'Se uma chaminé ficar em brasa, afasta-te, vai cuspir fogo!', 'Quando um dragão bebé inspira, sai da frente!', 'Quando a mãe ruge, todas as chaminés explodem!'],
+    stage10: ['{he} está no telhado da torre. A {she} está lá!', 'Quando o Papá Dragão inspirar, sai da frente!', 'Quando levantar voo, foge da zona vermelha!', 'Ao aterrar fica cansado. Larga a bomba nesse momento!'],
+    swap: 'Mudar de jogador', share: ['Partilhar resultado', 'Partilhar', 'Guardar imagem', '{n}.º lugar entre todos os jogadores!'], world: ['Todos os jogadores: top 3', 'Nome', 'Os teus pontos'], arena: ['O mais difícil, numa só etapa', 'O jogo mais difícil', 'Todos os animais estão aqui, o dragão espera em baixo à direita'], shout: 'Alto!', halt: 'Aaalto!', diff: ['Nível de dificuldade', 'Nível'], hard: 'Difícil', normal: 'Normal',
+    stage2: ['{he} chegou às rochas.', 'Quando uma águia gritar, sai do lugar marcado!'],
+    climb1: ['Piso 1 concluído! Faltam 2 pisos até {she}.'], climb2: ['Piso 2 concluído! {she} está mesmo em cima.'],
+    finale: ['O dragão foi vencido, falta a última fechadura.', '{he} abriu a fechadura!', '{she}: “O teu coração bate tão depressa, {he}.”', 'E voltou a amanhecer no País da Luz. FIM'],
+    road: 'O caminho até {she}', stage: 'Etapa {n}', setOff: 'A caminho',
+    fight: ['Dança com as serpentes', 'Desafia as águias', 'Luta contra os peixes', 'Chama tio ao urso', 'Luta com os leões, se conseguires!', 'Desafia os lobos', 'Invade a sala cheia de guardas', 'Desafia os cavaleiros', 'Não temas os dragões, entra', 'Vem cá, Papá Dragão!'],
+    cross: 'Atravessas a nado ou pela ponte?', fall: ['O urso atirou o {he} da ponte!', 'Agora tem de nadar entre os peixes.'],
+    uncle: 'Tio!',
+    stages: ['Dança com serpentes', 'As águias voam alto', 'O peixe grande come o pequeno', 'Chama tio ao urso', 'O rei da floresta', 'Banquete dos lobos', 'Regimento da guarda', 'Os cavaleiros de Rodes', 'Fogo na chaminé', 'Último suspiro'],
+    how: ['Arrasta o dedo no lado esquerdo e o {he} anda.', 'Toca no lado direito para largar uma bomba e afasta-te depressa.', 'A explosão parte arbustos e cristais. Apanha os poderes que saem.', 'Vence também os inimigos com a explosão. Não lhes toques, nem às chamas!', 'Quando não houver mais, encontra a porta escondida e atravessa-a. Tens três vidas!', 'Depois de cada etapa, o {he} fica mais perto da {she} no mapa.'],
+    powers: ['Bomba extra: podes largar mais uma bomba ao mesmo tempo.', 'Fogo mais forte: a explosão chega uma casa mais longe em cada direção.', 'Velocidade: o {he} corre mais depressa.', 'Escudo: protege-te de um golpe.', 'Vida extra: ganhas mais uma vida.', 'Pontos: cada arbusto ou cristal partido vale 10 e cada poder 50. No Difícil, 1,5 vezes mais.'],
+    keys: ['Carrega nas setas e o {he} anda.', 'Carrega no espaço para largar uma bomba e afasta-te depressa.'],
+    install: 'Instalar', copy: 'Copiar link', copied: 'Copiado', noCopy: 'Não foi possível copiar', ok: 'OK', note: 'Se não vires estes passos, copia o link e abre-o no {n}.',
+    ios: ['No Safari, toca em <b>Partilhar</b>. Se não o vires, abre primeiro o menu <b>•••</b>.', 'Desce na lista, escolhe <b>Adicionar ao ecrã principal</b> e toca em <b>Adicionar</b>.'],
+    android: ['Abre o <b>menu</b> do navegador. No Chrome são os três pontos em cima à direita.', 'Escolhe <b>Instalar app</b> ou <b>Adicionar ao ecrã principal</b>.'], open: 'Abre o ícone <b>{n}</b> no ecrã principal e roda o telemóvel.',
+  },
+  it: {
+    chars: ['Scegli il tuo eroe', 'Scegli', 'Eroe'], lang: 'Italiano', start: 'Inizia a giocare', cont: 'Riprendi la partita', contNone: 'Nessuna partita salvata', howTo: 'Come si gioca', best: 'Punteggi migliori', settings: 'Impostazioni', back: 'Indietro', menu: 'Menu principale',
+    language: 'Lingua', auto: 'Lingua del telefono', sound: 'Suoni del gioco', voice: 'Narrazione', noVoice: 'Nessuna voce in questa lingua', music: 'Musica', on: 'Sì', off: 'No',
+    fresh: 'Una nuova partita cancella quella salvata.', yes: 'Nuova partita',
+    level: 'Tappa', date: 'Data', score: 'Punti', none: 'Ancora nessun punteggio. Fai il primo record!', rank: 'Sei al posto {n} tra i migliori 5!', noRank: 'Non sei tra i 5 punteggi migliori finora.',
+    paused: 'In pausa', resume: 'Continua', won: '{she} è libera!', again: 'Gioca ancora', over: '{he} è caduto', retry: 'Riprova questa tappa', done1: 'Piano 1 completato!', more: 'Altri piani in arrivo.',
+    floor: 'Piano {n}', foes: 'Nemici: {n}', goDoor: 'Vai alla porta', findDoor: 'Trova la porta', skip: 'Salta', loading: 'Caricamento…', turn: 'Gira il telefono', turnText: 'Dragon si gioca in orizzontale.',
+    no3d: 'Questo dispositivo non mostra il 3D', no3dText: 'WebGL2 è disattivato. Prova con Safari o Chrome aggiornato.', film: 'Guarda il film del piano 1',
+    levels: [['Danza con i serpenti', 'Scappa quando un serpente sibila, trova la porta sotto i cespugli'], ['Le aquile volano alto', 'Scappa dall’ombra quando un’aquila grida, poi colpiscila a terra'], ['Il pesce grande mangia il piccolo', 'Se un pesce apre la bocca, spostati. Sulla sabbia sei al sicuro'], ['Chiama zio l’orso', 'L’orso grande non ti tocca se nulla esplode vicino a lui'], ['Il re della foresta', 'Quando il re ruggisce, spostati e nasconditi nell’erba alta'], ['Il banchetto dei lupi', 'Quando il capo ulula il branco si ferma: corri e usa i piatti di carne'], ['Reggimento di guardia', 'Evita la luce della lanterna. Se ti vedono, gira l’angolo'], ['I cavalieri di Rodi', 'Lo scudo ferma le esplosioni frontali. Colpisci da dietro o di lato'], ['Fuoco nel camino', 'Lontano dai camini roventi, spostati quando un drago inspira'], ['Ultimo respiro', 'Papà Drago è stanco dopo l’atterraggio. Lascia allora la bomba']],
+    intro: ['La Terra della Luce: la principessa {she} e il valoroso {he}…', 'Il drago ha rapito {she}!', 'L’ha rinchiusa nella torre del suo castello.', '{he} ha trovato la strada per la torre: “Resisti {she}, arrivo!”'],
+    stage1: ['{he} è arrivato nel prato.', 'Quando un serpente sibila, spostati: attacca subito!', 'Fai saltare i cespugli, la porta è sotto uno di loro.'],
+    stage3: ['{he} è nel fiume.', 'Se un pesce apre la bocca, spostati!', 'Sulle isole di sabbia i pesci non ti toccano.'],
+    stage4: ['{he} è sul ponte.', 'L’orso grande non ti tocca se nessuna bomba esplode vicino a lui.', 'Quando un orso giovane ruggisce, spostati!'],
+    stage5: ['{he} è entrato nella foresta.', 'Quando il re ruggisce, tutti i leoni corrono da te!', 'Nasconditi nell’erba alta, lì i leoni non ti vedono.', 'Se una leonessa si accuccia, spostati, sta per saltare!'],
+    stage6: ['{he} è entrato nel giardino del palazzo.', 'Quando il capo ulula il branco si ferma. Lascia la bomba e corri!', 'Finito l’ululato, ti inseguono tutti!', 'Il lupo che vede la carne si dimentica di te.'],
+    stage7: ['{he} è entrato nel castello.', 'Se entri nella luce della lanterna, la guardia ti vede!', 'Gira l’angolo e fai perdere le tracce.', 'Avvicinati da dietro e lascia la bomba.'],
+    stage8: ['{he} è entrato nella sala dei cavalieri.', 'Lo scudo ferma le esplosioni frontali. Colpisci da dietro!', 'Quando carica, spostati. Sbatte contro il muro, stordito!'],
+    stage9: ['{he} è entrato nella fucina dei draghi.', 'Se un camino diventa rosso, allontanati, sta per eruttare!', 'Quando un cucciolo di drago inspira, spostati!', 'Quando la madre ruggisce, eruttano tutti i camini!'],
+    stage10: ['{he} è sul tetto della torre. {she} è lì!', 'Quando Papà Drago inspira, scappa!', 'Quando si alza in volo, lascia la zona rossa!', 'Dopo l’atterraggio è stanco. Lascia allora la bomba!'],
+    swap: 'Cambia giocatore', share: ['Condividi il risultato', 'Condividi', 'Salva immagine', '{n}° posto tra tutti i giocatori!'], world: ['Tutti i giocatori: top 3', 'Nome', 'I tuoi punti'], arena: ['Il più difficile, una sola tappa', 'Il gioco più difficile', 'Tutti gli animali sono qui, il drago aspetta in basso a destra'], shout: 'Alt!', halt: 'Aaalt!', diff: ['Livello di difficoltà', 'Livello'], hard: 'Difficile', normal: 'Normale',
+    stage2: ['{he} è arrivato alle rocce.', 'Quando un’aquila grida, lascia il punto segnato!'],
+    climb1: ['Piano 1 superato! Mancano 2 piani a {she}.'], climb2: ['Piano 2 superato! {she} è proprio di sopra.'],
+    finale: ['Il drago è sconfitto, resta l’ultima serratura.', '{he} ha aperto la serratura!', '{she}: “Il tuo cuore batte così forte, {he}.”', 'E tornò il mattino nella Terra della Luce. FINE'],
+    road: 'La strada verso {she}', stage: 'Tappa {n}', setOff: 'In cammino',
+    fight: ['Danza con i serpenti', 'Sfida le aquile', 'Combatti contro i pesci', 'Chiama zio l’orso', 'Combatti i leoni, se ci riesci!', 'Sfida i lupi', 'Irrompi nella sala delle guardie', 'Sfida i cavalieri', 'Non temere i draghi, entra', 'Vieni qui, Papà Drago!'],
+    cross: 'Attraversi a nuoto o sul ponte?', fall: ['L’orso ha buttato {he} giù dal ponte!', 'Ora deve nuotare tra i pesci.'],
+    uncle: 'Zio!',
+    stages: ['Danza con i serpenti', 'Le aquile volano alto', 'Il pesce grande mangia il piccolo', 'Chiama zio l’orso', 'Il re della foresta', 'Il banchetto dei lupi', 'Reggimento di guardia', 'I cavalieri di Rodi', 'Fuoco nel camino', 'Ultimo respiro'],
+    how: ['Trascina il dito a sinistra per far camminare {he}.', 'Tocca a destra per posare una bomba e allontanati subito.', 'L’esplosione rompe cespugli e cristalli. Raccogli i poteri che escono.', 'Sconfiggi anche i nemici con l’esplosione. Non toccare né loro né le fiamme!', 'Quando non ce ne sono più, trova la porta nascosta e attraversala. Hai tre vite!', 'Dopo ogni tappa, {he} si avvicina un po’ a {she} sulla mappa.'],
+    powers: ['Bomba extra: puoi posare una bomba in più alla volta.', 'Fuoco più forte: l’esplosione arriva una casella più lontano in ogni direzione.', 'Velocità: {he} corre più veloce.', 'Scudo: ti protegge da un colpo.', 'Vita extra: guadagni una vita in più.', 'Punti: ogni cespuglio o cristallo rotto vale 10, ogni potere 50. In Difficile, 1,5 volte tanto.'],
+    keys: ['Premi le frecce per far camminare {he}.', 'Premi spazio per posare una bomba e allontanati subito.'],
+    install: 'Installa', copy: 'Copia link', copied: 'Copiato', noCopy: 'Copia non riuscita', ok: 'OK', note: 'Se non vedi questi passaggi, copia il link e aprilo in {n}.',
+    ios: ['In Safari tocca <b>Condividi</b>. Se non lo vedi, apri prima il menu <b>•••</b>.', 'Scorri, scegli <b>Aggiungi alla schermata Home</b> e tocca <b>Aggiungi</b>.'],
+    android: ['Apri il <b>menu</b> del browser. In Chrome sono i tre puntini in alto a destra.', 'Scegli <b>Installa app</b> o <b>Aggiungi a schermata Home</b>.'], open: 'Apri l’icona <b>{n}</b> nella schermata Home e gira il telefono.',
+  },
+  nl: {
+    chars: ['Kies je held', 'Kiezen', 'Held'], lang: 'Nederlands', start: 'Spel starten', cont: 'Verder waar ik was', contNone: 'Geen opgeslagen spel', howTo: 'Hoe speel je', best: 'Beste scores', settings: 'Instellingen', back: 'Terug', menu: 'Hoofdmenu',
+    language: 'Taal', auto: 'Taal van de telefoon', sound: 'Spelgeluiden', voice: 'Vertelstem', noVoice: 'Geen stem in deze taal', music: 'Muziek', on: 'Aan', off: 'Uit',
+    fresh: 'Een nieuw spel wist je opgeslagen spel.', yes: 'Nieuw spel starten',
+    level: 'Etappe', date: 'Datum', score: 'Score', none: 'Nog geen scores. Zet het eerste record!', rank: 'Je staat op plaats {n} in de top 5!', noRank: 'Je hebt de top 5 tot nu toe niet gehaald.',
+    paused: 'Gepauzeerd', resume: 'Verder', won: '{she} is vrij!', again: 'Opnieuw spelen', over: '{he} is gevallen', retry: 'Etappe opnieuw', done1: 'Etage 1 gehaald!', more: 'Meer etages volgen binnenkort.',
+    floor: 'Etage {n}', foes: 'Vijanden: {n}', goDoor: 'Ga naar de deur', findDoor: 'Zoek de deur', skip: 'Overslaan', loading: 'Laden…', turn: 'Draai je telefoon', turnText: 'Dragon speel je liggend.',
+    no3d: 'Dit apparaat kan geen 3D tonen', no3dText: 'WebGL2 staat uit. Probeer een recente Safari of Chrome.', film: 'Bekijk de film van etage 1',
+    levels: [['Dans met slangen', 'Vlucht als een slang sist, zoek de deur onder de struiken'], ['Adelaars vliegen hoog', 'Vlucht uit de schaduw als een adelaar krijst en raak hem op de grond'], ['Grote vis eet kleine vis', 'Opent een vis zijn bek, ga dan opzij. Op zand ben je veilig'], ['Noem de beer oom', 'De grote beer doet niets zolang er niets naast hem ontploft'], ['Koning van het bos', 'Brult de koning, ga dan weg en verstop je in het hoge gras'], ['Wolvenmaal', 'Huilt de leider, dan staat de roedel stil: ren en gebruik de borden vlees'], ['Garderegiment', 'Blijf uit het lantaarnlicht. Zien ze je, ga dan de hoek om'], ['Ridders van Rhodos', 'Het schild stopt knallen van voren. Raak ze van achteren of opzij'], ['Brand in de schoorsteen', 'Blijf weg bij gloeiende schoorstenen, ga opzij als een draak inademt'], ['Laatste adem', 'Na de landing is Papa Draak moe. Leg dan je bom']],
+    intro: ['Het Land van Licht: prinses {she} en de dappere {he}…', 'De draak heeft {she} ontvoerd!', 'Hij sloot {she} op in de toren van zijn kasteel.', '{he} vond de weg naar de toren: “Hou vol {she}, ik kom eraan!”'],
+    stage1: ['{he} is bij de weide.', 'Sist een slang, ga dan opzij. Hij valt meteen aan!', 'Blaas de struiken op, onder één zit de deur.'],
+    stage3: ['{he} is in de rivier.', 'Opent een vis zijn bek, ga dan opzij!', 'Op de zandeilandjes kunnen de vissen je niet raken.'],
+    stage4: ['{he} is op de brug.', 'De grote beer doet niets zolang er geen bom naast hem ontploft.', 'Brult een jonge beer, ga dan opzij!'],
+    stage5: ['{he} is in het bos.', 'Brult de koning, dan rennen alle leeuwen naar je toe!', 'Verstop je in het hoge gras, daar zien de leeuwen je niet.', 'Duikt een leeuwin ineen, ga dan opzij, ze gaat springen!'],
+    stage6: ['{he} is in de paleistuin.', 'Huilt de leider, dan staat de roedel stil. Leg een bom en ren!', 'Stopt het gehuil, dan komen ze allemaal achter je aan!', 'Een wolf die het vlees ziet, vergeet jou.'],
+    stage7: ['{he} is in het kasteel.', 'In het lantaarnlicht ziet de wachter je!', 'Ga de hoek om en schud ze af.', 'Kom van achteren en leg je bom.'],
+    stage8: ['{he} is in de ridderzaal.', 'Het schild stopt knallen van voren. Raak ze van achteren!', 'Stormt een ridder, ga opzij. Hij botst tegen de muur en is duizelig!'],
+    stage9: ['{he} is in de drakensmidse.', 'Gloeit een schoorsteen, ga weg, er komt vuur uit!', 'Ademt een drakenjong in, ga dan opzij!', 'Brult de moeder, dan barsten alle schoorstenen los!'],
+    stage10: ['{he} is op het torendak. Daar is {she}!', 'Ademt Papa Draak in, ga dan opzij!', 'Stijgt hij op, ren weg van de gloeiende plek!', 'Na de landing is hij moe. Leg dan je bom!'],
+    swap: 'Andere speler', share: ['Resultaat delen', 'Delen', 'Afbeelding opslaan', 'Plaats {n} van alle spelers!'], world: ['Alle spelers: top 3', 'Naam', 'Jouw scores'], arena: ['Moeilijkste spel, één etappe', 'Moeilijkste spel', 'Alle dieren zijn hier, de draak wacht rechtsonder'], shout: 'Halt!', halt: 'Haaalt!', diff: ['Moeilijkheid', 'Niveau'], hard: 'Moeilijk', normal: 'Normaal',
+    stage2: ['{he} heeft de rotsen bereikt.', 'Als een adelaar krijst, ga dan weg van de gemarkeerde plek!'],
+    climb1: ['Etage 1 gehaald! Nog 2 etages tot {she}.'], climb2: ['Etage 2 gehaald! {she} is vlak boven je.'],
+    finale: ['De draak is verslagen, alleen het laatste slot nog.', '{he} heeft het slot geopend!', '{she}: “Je hart klopt zo snel, {he}.”', 'En het werd weer ochtend in het Land van Licht. EINDE'],
+    road: 'De weg naar {she}', stage: 'Etappe {n}', setOff: 'Op pad',
+    fight: ['Dans met de slangen', 'Daag de adelaars uit', 'Vecht met de vissen', 'Noem de beer oom', 'Vecht met de leeuwen, als je kunt!', 'Daag de wolven uit', 'Bestorm de kamer vol wachters', 'Daag de ridders uit', 'Wees niet bang voor draken, ga naar binnen', 'Kom maar op, Papa Draak!'],
+    cross: 'Ga je zwemmen of over de brug?', fall: ['De beer gooide {he} van de brug!', 'Nu moet hij tussen de vissen zwemmen.'],
+    uncle: 'Oom!',
+    stages: ['Dans met slangen', 'Adelaars vliegen hoog', 'Grote vis eet kleine vis', 'Noem de beer oom', 'Koning van het bos', 'Wolvenmaal', 'Garderegiment', 'Ridders van Rhodos', 'Brand in de schoorsteen', 'Laatste adem'],
+    how: ['Sleep links met je vinger en {he} loopt.', 'Tik rechts om een bom neer te leggen en loop snel weg.', 'De explosie breekt struiken en kristallen. Pak de krachten die eruit komen.', 'Versla ook vijanden met de explosie. Raak hen en de vlammen niet aan!', 'Zijn ze allemaal weg, zoek dan de geheime deur en ga erdoor. Je hebt drie levens!', 'Na elke etappe komt {he} op de kaart dichter bij {she}.'],
+    powers: ['Extra bom: je kunt één bom meer tegelijk neerleggen.', 'Sterker vuur: de explosie komt in elke richting één vakje verder.', 'Snelheid: {he} rent sneller.', 'Schild: het beschermt je tegen één klap.', 'Extra leven: je krijgt er een leven bij.', 'Punten: elke struik of elk kristal is 10 waard, elke kracht 50. Op Moeilijk 1,5 keer zoveel.'],
+    keys: ['Druk op de pijltjes en {he} loopt.', 'Druk op spatie om een bom neer te leggen en loop snel weg.'],
+    install: 'Installeren', copy: 'Link kopiëren', copied: 'Gekopieerd', noCopy: 'Kopiëren mislukt', ok: 'OK', note: 'Zie je deze stappen niet, kopieer dan de link en open die in {n}.',
+    ios: ['Tik in Safari op <b>Deel</b>. Zie je dat niet, open dan eerst het menu <b>•••</b>.', 'Scrol, kies <b>Zet op beginscherm</b> en tik op <b>Voeg toe</b>.'],
+    android: ['Open het <b>menu</b> van de browser. In Chrome zijn dat de drie puntjes rechtsboven.', 'Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.'], open: 'Open het pictogram <b>{n}</b> op je startscherm en draai de telefoon.',
+  },
+  ru: {
+    chars: ['Выбери героя', 'Выбрать', 'Герой'], lang: 'Русский', start: 'Начать игру', cont: 'Продолжить игру', contNone: 'Нет сохранённой игры', howTo: 'Как играть', best: 'Лучшие результаты', settings: 'Настройки', back: 'Назад', menu: 'Главное меню',
+    language: 'Язык', auto: 'Язык телефона', sound: 'Звуки игры', voice: 'Рассказчик', noVoice: 'Нет голоса для этого языка', music: 'Музыка', on: 'Вкл.', off: 'Выкл.',
+    fresh: 'Новая игра удалит сохранённую.', yes: 'Начать новую игру',
+    level: 'Этап', date: 'Дата', score: 'Очки', none: 'Пока нет результатов. Поставь первый рекорд!', rank: 'Твоё место в пятёрке лучших: {n}!', noRank: 'Этот результат не вошёл в пятёрку лучших.',
+    paused: 'Пауза', resume: 'Продолжить', won: '{she} на свободе!', again: 'Играть ещё раз', over: '{he} упал', retry: 'Этап ещё раз', done1: 'Этаж 1 пройден!', more: 'Скоро будут новые этажи.',
+    floor: 'Этаж {n}', foes: 'Врагов: {n}', goDoor: 'Иди к двери', findDoor: 'Найди дверь', skip: 'Дальше', loading: 'Загрузка…', turn: 'Поверни телефон', turnText: 'В Dragon играют в горизонтальном режиме.',
+    no3d: 'Это устройство не показывает 3D', no3dText: 'WebGL2 выключен. Попробуй свежий Safari или Chrome.', film: 'Смотреть фильм этажа 1',
+    levels: [['Танец со змеями', 'Убегай, когда змея шипит, найди дверь под кустами'], ['Орлы летают высоко', 'Беги от тени, когда орёл кричит, и взорви его на земле'], ['Большая рыба ест малую', 'Рыба открыла пасть — уходи с пути. На песке безопасно'], ['Зови медведя дядей', 'Большой медведь не тронет, если рядом с ним не взрывать'], ['Король леса', 'Король зарычал — уходи и прячься в высокой траве'], ['Волчий пир', 'Вожак завыл — стая замерла: беги и используй тарелки с мясом'], ['Полк стражи', 'Не попадай в свет фонаря. Заметили — сверни за угол'], ['Рыцари Родоса', 'Щит держит взрыв спереди. Бей сзади или сбоку'], ['Огонь в дымоходе', 'Держись дальше от раскалённых труб, уходи, когда дракон вдыхает'], ['Последний вздох', 'После посадки Папа Дракон устаёт. Тогда и ставь бомбу']],
+    intro: ['Страна Света: принцесса {she} и храбрый {he}…', 'Дракон похитил {she.i}!', 'Он запер её в башне своего замка.', '{he} нашёл путь к башне: «Держись, {she}, я иду!»'],
+    stage1: ['{he} добрался до луга.', 'Змея зашипела? Уходи с дороги, она сразу бросится!', 'Взрывай кусты: под одним из них дверь.'],
+    stage3: ['{he} в реке.', 'Рыба открыла пасть? Уходи с её пути!', 'На песчаных островках рыбы тебя не тронут.'],
+    stage4: ['{he} на мосту.', 'Большой медведь не тронет, если рядом с ним не взрывать бомбу.', 'Молодой медведь зарычал? Уходи с дороги!'],
+    stage5: ['{he} вошёл в лес.', 'Король рычит — и все львы бегут туда, где ты стоишь!', 'Прячься в высокой траве, там львы тебя не видят.', 'Львица припала к земле? Уходи с пути, она прыгнет!'],
+    stage6: ['{he} вошёл в дворцовый сад.', 'Вожак завыл — стая замерла. Ставь бомбу и беги!', 'Вой стих — и вся стая бежит за тобой!', 'Волк, увидев мясо, забывает о тебе.'],
+    stage7: ['{he} вошёл в замок.', 'В свете фонаря стражник тебя заметит!', 'Сверни за угол и оторвись от погони.', 'Подойди сзади и поставь бомбу.'],
+    stage8: ['{he} вошёл в зал рыцарей.', 'Щит держит взрыв спереди. Бей сзади!', 'Рыцарь несётся — отойди. Он врежется в стену!'],
+    stage9: ['{he} вошёл в кузницу драконов.', 'Труба раскалилась — отойди, сейчас вырвется пламя!', 'Дракончик вдыхает — уходи с дороги!', 'Мать зарычала — вспыхнут все трубы сразу!'],
+    stage10: ['{he} на крыше башни. {she} там!', 'Папа Дракон вдыхает — беги в сторону!', 'Он взлетел — уходи с красного места!', 'После посадки он устал. Тогда и ставь бомбу!'],
+    swap: 'Сменить игрока', share: ['Поделиться результатом', 'Поделиться', 'Сохранить картинку', '{n}-е место среди всех игроков!'], world: ['Все игроки: топ-3', 'Имя', 'Твои очки'], arena: ['Самая трудная игра, один этап', 'Самая трудная игра', 'Здесь все звери, дракон ждёт справа внизу'], shout: 'Стой!', halt: 'Стооой!', diff: ['Уровень сложности', 'Уровень'], hard: 'Сложно', normal: 'Обычно',
+    stage2: ['{he} добрался до скал.', 'Когда орёл закричит, уходи с отмеченного места!'],
+    climb1: ['Этаж 1 пройден! До {she.g} ещё 2 этажа.'], climb2: ['Этаж 2 пройден! {she} совсем рядом, наверху.'],
+    finale: ['Дракон побеждён, остался последний замок.', '{he} открыл замок!', '{she}: «Твоё сердце так быстро бьётся, {he}».', 'И в Страну Света снова пришло утро. КОНЕЦ'],
+    road: 'Дорога к {she.a}', stage: 'Этап {n}', setOff: 'В путь',
+    fight: ['Танцуй со змеями', 'Брось вызов орлам', 'Сразись с рыбами', 'Зови медведя дядей', 'Бой со львами, если сможешь!', 'Брось вызов волкам', 'Ворвись в зал, полный стражи', 'Брось вызов рыцарям', 'Не бойся драконов, входи', 'Ну давай, Папа Дракон!'],
+    cross: 'Переплывёшь реку или пойдёшь по мосту?', fall: ['Медведь сбросил {he.i} с моста!', 'Теперь ему придётся плыть среди рыб.'],
+    uncle: 'Дядя!',
+    stages: ['Танец со змеями', 'Орлы летают высоко', 'Большая рыба ест малую', 'Зови медведя дядей', 'Король леса', 'Волчий пир', 'Полк стражи', 'Рыцари Родоса', 'Огонь в дымоходе', 'Последний вздох'],
+    how: ['Води пальцем слева, и {he} пойдёт.', 'Коснись справа, чтобы положить бомбу, и быстро отойди.', 'Взрыв ломает кусты и кристаллы. Собирай силы, которые внутри.', 'Врагов тоже побеждай взрывом. Не касайся ни их, ни огня!', 'Когда врагов не останется, найди тайную дверь и войди в неё. У тебя три жизни!', 'После каждого этапа {he} на карте всё ближе к {she.a}.'],
+    powers: ['Ещё одна бомба: можно положить на одну бомбу больше сразу.', 'Сильный огонь: взрыв достаёт на клетку дальше в каждую сторону.', 'Скорость: {he} бежит быстрее.', 'Щит: защищает от одного удара.', 'Ещё одна жизнь: у тебя становится на одну жизнь больше.', 'Очки: каждый куст или кристалл даёт 10, каждая сила 50. На «Сложно» в 1,5 раза больше.'],
+    keys: ['Нажимай стрелки, и {he} пойдёт.', 'Нажми пробел, чтобы положить бомбу, и быстро отойди.'],
+    install: 'Установить', copy: 'Копировать ссылку', copied: 'Скопировано', noCopy: 'Не удалось', ok: 'ОК', note: 'Если этих шагов нет, скопируй ссылку и открой её в {n}.',
+    ios: ['В Safari нажми <b>Поделиться</b>. Если кнопки нет, сначала открой меню <b>•••</b>.', 'Прокрути список, выбери <b>На экран «Домой»</b> и нажми <b>Добавить</b>.'],
+    android: ['Открой <b>меню</b> браузера. В Chrome это три точки справа вверху.', 'Выбери <b>Установить приложение</b> или <b>Добавить на главный экран</b>.'], open: 'Открой значок <b>{n}</b> на главном экране и поверни телефон.',
+  },
+};
+
+/* Kahraman çiftleri. Yazılarda {he} ve {she} seçilen çiftin adı olur; .i belirtme (-i), .a yönelme (-e), .g ayrılma/iyelik, .d Fransızca "de" */
+const DUOS = ['tr', 'it', 'en', 'de', 'fr', 'es', 'pt', 'nl', 'ru'];
+const NAMES = { tr: ['Kerem', 'Aslı'], en: ['Heathcliff', 'Catherine'], de: ['Tristan', 'Isolde'], fr: ['Abélard', 'Héloïse'], es: ['Diego', 'Isabel'], pt: ['Pedro', 'Inês'], it: ['Romeo', 'Juliet'], nl: ['Floris', 'Blancheflour'], ru: ['Vronski', 'Anna'] };
+const VRONSKY = { en: 'Vronsky', de: 'Wronski', pt: 'Vronsky', it: 'Vronskij' };
+const NAMES_RU = { // adın halleri: yalın, belirtme, yönelme, -den önce
+  he: { tr: ['Керем', 'Керема'], en: ['Хитклиф', 'Хитклифа'], de: ['Тристан', 'Тристана'], fr: ['Абеляр', 'Абеляра'], es: ['Диего'], pt: ['Педру'], it: ['Ромео'], nl: ['Флорис', 'Флориса'], ru: ['Вронский', 'Вронского'] },
+  she: { tr: ['Аслы'], en: ['Кэтрин'], de: ['Изольда', 'Изольду', 'Изольде', 'Изольды'], fr: ['Элоиза', 'Элоизу', 'Элоизе', 'Элоизы'], es: ['Изабель', 'Изабель', 'Изабели', 'Изабели'], pt: ['Инес'], it: ['Джульетта', 'Джульетту', 'Джульетте', 'Джульетты'], nl: ['Бланшефлор'], ru: ['Анна', 'Анну', 'Анне', 'Анны'] },
+};
+const ENDS_TR = { // Türkçe ekler okunuşa göre
+  he: { tr: 'i', en: 'i', de: 'ı', fr: 'ı', es: 'yu', pt: 'yu', it: 'yu', nl: 'i', ru: 'yi' },
+  she: { tr: ['yı', 'ya'], en: ['i', 'e'], de: ['yi', 'ye'], fr: ['i', 'e'], es: ['i', 'e'], pt: ['i', 'e'], it: ['i', 'e'], nl: ['u', 'a'], ru: ['yı', 'ya'] },
+};
+const COUNTRIES = { // çiftlerin ülkeleri, DUOS sırasıyla
+  tr: ['Türkiye', 'İtalya', 'İngiltere', 'Almanya', 'Fransa', 'İspanya', 'Portekiz', 'Hollanda', 'Rusya'], en: ['Türkiye', 'Italy', 'England', 'Germany', 'France', 'Spain', 'Portugal', 'Netherlands', 'Russia'],
+  de: ['Türkei', 'Italien', 'England', 'Deutschland', 'Frankreich', 'Spanien', 'Portugal', 'Niederlande', 'Russland'], fr: ['Turquie', 'Italie', 'Angleterre', 'Allemagne', 'France', 'Espagne', 'Portugal', 'Pays-Bas', 'Russie'],
+  es: ['Turquía', 'Italia', 'Inglaterra', 'Alemania', 'Francia', 'España', 'Portugal', 'Países Bajos', 'Rusia'], pt: ['Turquia', 'Itália', 'Inglaterra', 'Alemanha', 'França', 'Espanha', 'Portugal', 'Países Baixos', 'Rússia'],
+  it: ['Turchia', 'Italia', 'Inghilterra', 'Germania', 'Francia', 'Spagna', 'Portogallo', 'Paesi Bassi', 'Russia'], nl: ['Turkije', 'Italië', 'Engeland', 'Duitsland', 'Frankrijk', 'Spanje', 'Portugal', 'Nederland', 'Rusland'],
+  ru: ['Турция', 'Италия', 'Англия', 'Германия', 'Франция', 'Испания', 'Португалия', 'Нидерланды', 'Россия'],
+};
+function nameOf(d, who, form = '', l = tongue) { // d: çift, who: 'he' ya da 'she', l: yazının dili
+  if (l === 'ru') { const c = NAMES_RU[who][d]; return c[' iag'.indexOf(form || ' ')] || c[0]; }
+  const n = who === 'he' && d === 'ru' ? VRONSKY[l] || NAMES.ru[0] : NAMES[d][who === 'he' ? 0 : 1];
+  if (l === 'tr' && form) { const e = ENDS_TR[who][d]; return `${n}’${who === 'he' ? e : e[form === 'i' ? 0 : 1]}`; }
+  if (form === 'd') return /^[AEIOUÉH]/.test(n) ? `d’${n}` : `de ${n}`;
+  return n;
+}
+const pairOf = (d, l = tongue) => NAMES[d] ? `${nameOf(d, 'he', '', l)} & ${nameOf(d, 'she', '', l)}` : '–';
+const heroOf = d => NAMES[d] ? nameOf(d, 'he') : '–'; // skor tablosundaki karakter
+const landOf = d => COUNTRIES[tongue][DUOS.indexOf(d)];
+function withNames(x, d, l) { // yazıların tamamına seçilen çiftin adını koyar
+  if (typeof x === 'string') return x.replace(/\{(he|she)(?:\.(\w))?\}/g, (_, who, form) => nameOf(d, who, form, l));
+  if (Array.isArray(x)) return x.map(y => withNames(y, d, l));
+  return x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, y]) => [k, withNames(y, d, l)])) : x;
+}
+
+const store = { // tarayıcı kaydı kapalıysa oyun yine çalışır
+  get(name) { try { return JSON.parse(localStorage.getItem(`${GAME.key}-${name}`)); } catch { return null; } },
+  set(name, v) { try { v === null ? localStorage.removeItem(`${GAME.key}-${name}`) : localStorage.setItem(`${GAME.key}-${name}`, JSON.stringify(v)); } catch { /* yok say */ } },
+};
+const conf = { sound: true, music: true, hard: true, lang: '', duo: '', ...store.get('conf') };
+let TXT, tongue, duo; // duo: oynayan çift; elle seçilmediyse dilin çifti
+const langFor = wish => [wish, ...(navigator.languages || [navigator.language])].map(l => String(l || '').slice(0, 2).toLowerCase()).find(l => WORDS[l]) || 'en';
+function pickLang() {
+  tongue = langFor(conf.lang);
+  duo = NAMES[conf.duo] ? conf.duo : tongue;
+  TXT = withNames(WORDS[tongue], duo, tongue);
+  document.documentElement.lang = tongue;
+}
+pickLang();
+const fill = (s, n) => s.replace('{n}', n);
+// Film yazısı resmin üstünde, koyu bir zeminde durur. Uzun cümle iki satıra bölünür, yine sığmazsa küçülür.
+// pad: {top, bottom: güvenli kenarlar, side: iki yanda tuşlara kalan yer, low: altta dursun}. Yazının alt kenarını döndürür
+function caption(g, text, w, h, { top = 0, bottom = 0, side = 66, low = false } = {}) {
+  if (!text) return Math.max(12, top);
+  let size = Math.round(Math.max(15, Math.min(h * .05, w * .034))), rows;
+  const room = w - side * 2 - 32;
+  for (;; size--) {
+    g.font = `600 ${size}px ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+    rows = [text];
+    if (g.measureText(text).width > room) { // en dengeli bölünme
+      const words = text.split(' '), wide = s => g.measureText(s).width;
+      let best = Infinity;
+      for (let i = 1; i < words.length; i++) {
+        const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')], m = Math.max(...two.map(wide));
+        if (m < best) { best = m; rows = two; }
+      }
+    }
+    if (size <= 11 || rows.every(r => g.measureText(r).width <= room)) break;
+  }
+  const line = size * 1.25, bw = Math.max(...rows.map(r => g.measureText(r).width)) + 32, bh = rows.length * line + 14, y = low ? h - Math.max(4, bottom) - bh : Math.max(12, top);
+  box(g, w / 2 - bw / 2, y, bw, bh, 12, 'rgba(20,12,40,.78)');
+  g.textAlign = 'center'; g.fillStyle = '#fff4dc';
+  rows.forEach((r, i) => g.fillText(r, w / 2, y + 7 + line * (i + .78)));
+  return y + bh;
+}

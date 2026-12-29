@@ -1,0 +1,193 @@
+'use strict';
+/* Açılış fotoğrafı, ana menü, ayarlar ve en iyi 5 skor */
+
+/* ---------- En iyi 5: önce kat, sonra skor. {f: kat, s: skor, d: zaman, hard: Zor'da mı; yoksa Normal, c: oynayan çift} ---------- */
+let top5 = store.get('top');
+if (!Array.isArray(top5)) { // eski sürümün tek rekoru listeye taşınır; katı ve tarihi bilinmiyor
+  const old = Number(store.get('best')) || 0;
+  top5 = old ? [{ f: 0, s: old, d: 0 }] : [];
+}
+let topArena = store.get('top1') || []; // tek bölümlük en zor oyunun ilk 5'i
+let myRank = 0; // son oyunun sırası, giremediyse 0
+function enterScore(f, s, arena) {
+  const mine = { f, s, d: Date.now(), hard: !easy, c: duo };
+  const list = [...(arena ? topArena : top5), mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
+  if (arena) topArena = list; else top5 = list;
+  myRank = list.indexOf(mine) + 1;
+  if (!testing) { store.set(arena ? 'top1' : 'top', list); window.sendScore?.(s, arena, mine); }
+}
+function scoreTable(mark, arena) {
+  const t = document.createElement('table'), row = (cells, tag) => {
+    const r = t.insertRow();
+    for (const c of cells) r.appendChild(document.createElement(tag)).textContent = c;
+    return r;
+  };
+  row(['', TXT.chars[2], ...(arena ? [] : [TXT.level, TXT.diff[1]]), TXT.score, TXT.date], 'th');
+  (arena ? topArena : top5).forEach((e, i) => {
+    const when = e.d ? new Date(e.d).toLocaleDateString(tongue, { day: '2-digit', month: '2-digit', year: '2-digit' }) : '–';
+    const r = row([i + 1, heroOf(e.c), ...(arena ? [] : [e.f || '–', e.hard ? TXT.hard : TXT.normal]), e.s, when], 'td');
+    if (i + 1 === mark) r.className = 'mine';
+  });
+  return t;
+}
+
+function worldTable(list) {
+  const t = document.createElement('table'), row = (cells, tag) => { const r = t.insertRow(); for (const c of cells) r.appendChild(document.createElement(tag)).textContent = c; };
+  row(['', TXT.world[1], TXT.chars[2], TXT.level, TXT.diff[1], TXT.score, TXT.date], 'th');
+  list.forEach((e, i) => row([i + 1, String(e.n).slice(0, 20), heroOf(e.c), e.f || '–', e.hard ? TXT.hard : TXT.normal, Number(e.s) || 0, e.d ? new Date(e.d).toLocaleDateString(tongue, { day: '2-digit', month: '2-digit', year: '2-digit' }) : '–'], 'td'));
+  return t;
+}
+
+/* ---------- Menü ve anlatım müziği: çok hafif, dönerek çalar. Tarayıcı izin vermezse ilk dokunuşta başlar ---------- */
+const MENU_BAR = 2.4, MENU_CHORDS = [[50, 57, 62, 66], [47, 54, 59, 62], [43, 50, 55, 59], [45, 52, 57, 61], [50, 57, 62, 66], [42, 54, 57, 61], [43, 50, 59, 62], [45, 52, 57, 64]];
+function songMenu() {
+  const n = [];
+  MENU_CHORDS.forEach((c, b) => {
+    const t = b * MENU_BAR;
+    c.slice(1).forEach(m => n.push([t, m, MENU_BAR * 1.1, 'pad', .011]));
+    [0, 1, 2, 3, 2, 1].forEach((k, i) => n.push([t + i * .4, c[k] + 12, 1.1, 'pluck', .026]));
+  });
+  [[78, 2], [76, 1], [74, 3], [71, 2], [74, 1], [73, 3], [74, 2], [78, 1], [81, 3], [79, 2], [78, 1], [76, 3]].reduce((t, [m, d]) => { n.push([t, m, d * .8 * 1.2, 'pluck', .034]); return t + d * .8; }, 0);
+  return n;
+}
+function songGuide() { // anlatımın hafif, yürüyen bölüm müziği
+  const n = [];
+  MENU_CHORDS.forEach((c, b) => {
+    const t = b * MENU_BAR;
+    for (let i = 0; i < 8; i++) n.push([t + i * .3, c[[1, 2, 3, 2, 1, 3, 2, 3][i]] + 12, .5, 'pluck', i % 4 ? .02 : .03]);
+    n.push([t, c[0], 1.1, 'bass', .035], [t + 1.2, c[0] + 7, 1, 'bass', .028]);
+  });
+  [[74, 1], [78, 1], [81, 2], [79, 1], [78, 1], [74, 2], [71, 1], [74, 1], [79, 2], [78, 1], [76, 1], [73, 2]].reduce((t, [m, d]) => { n.push([t, m, d * 1.1, 'pluck', .036]); return t + d * 1.2; }, 0);
+  return n;
+}
+const TUNES = { menu: songMenu, demo: songGuide }; // hangi ekranda hangi müzik döner
+let menuTurn = 0;
+function menuMusic() {
+  clearTimeout(menuTurn);
+  if (!TUNES[mode]) return;
+  if (!conf.music || document.hidden) return stopSong();
+  unlockAudio().then(() => {
+    clearTimeout(menuTurn);
+    if (!TUNES[mode] || !conf.music || document.hidden || audio?.state !== 'running') return;
+    playSong(TUNES[mode]());
+    menuTurn = setTimeout(menuMusic, MENU_CHORDS.length * MENU_BAR * 1000);
+  });
+}
+for (const e of ['pointerup', 'keydown']) addEventListener(e, () => { if (TUNES[mode] && !songBus) menuMusic(); }, true);
+document.addEventListener('visibilitychange', () => { if (mode !== 'menu') return; if (document.hidden) { menuMusic(); audio?.suspend(); } else menuMusic(); });
+
+/* ---------- Ana menü ---------- */
+const byId = id => document.getElementById(id);
+function add(parent, tag, cls, text, click) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text) e.textContent = text;
+  if (click) e.addEventListener('click', click);
+  parent.appendChild(e);
+  return e;
+}
+/* Ana ekrandaki fotoğraf: seçilen çift, şatonun önünde canlı durur. Seçim listesi kaydıkça preview'daki çifte döner */
+let preview = '', photoAt = 0, photoBack = null;
+function drawPhoto(t) {
+  const k = byId('duo-pic'), g = k.getContext('2d'), w = k.width, h = k.height, who = COUPLES[preview || duo], u = h / 262, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!photoBack) { // arka plan bir kez boyanır
+    photoBack = document.createElement('canvas'); photoBack.width = w; photoBack.height = h;
+    const q = photoBack.getContext('2d'); q.translate(-w * .16, -h * .2); scenePic(q, w * 1.32, h * 1.32, 'intro', 1.7);
+  }
+  if (still) t = 1.2;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(photoBack, 0, 0);
+  disc(g, w * .33, h * .955, u * 52, u * 7, 'rgba(24,10,40,.4)'); disc(g, w * .7, h * .955, u * 46, u * 7, 'rgba(24,10,40,.4)');
+  g.save(); g.translate(w * .33, h * .95); g.scale(u * .98, u * .98); heCel(g, { t, who: who.he, pose: { ...EM.stand, rh: [52, -98] }, face: { ...CALM, smile: .7, look: .3 }, flow: -.12 + Math.sin(t * .9) * .05 }); g.restore();
+  g.save(); g.translate(w * .7, h * .95); g.scale(u * .95, u * .95); sheCel(g, { t, who: who.she, pose: PI.calm, face: { ...CALM, smile: .8, look: -.3 }, flow: .05 }); g.restore();
+}
+function photoLoop(now) {
+  requestAnimationFrame(photoLoop);
+  if (mode !== 'menu' || document.hidden || byId('home').hidden || now - photoAt < 48) return;
+  photoAt = now; drawPhoto(now / 1000);
+}
+function namePhoto() { const d = preview || duo; byId('duo-he').textContent = nameOf(d, 'he'); byId('duo-she').textContent = nameOf(d, 'she'); byId('duo-pic').setAttribute('aria-label', pairOf(d)); }
+// Dil ve karakter listesi: ortadaki satır seçili sayılır, kaydırdıkça fotoğraf değişir
+function pickPage(box, rows, now, choose) { // rows: [değer, yazı, çift]
+  const list = add(box, 'div', 'wheel'), TALL = 46;
+  let at = Math.max(0, rows.findIndex(r => r[0] === now));
+  const mark = () => { [...list.children].forEach((b, i) => { b.setAttribute('aria-pressed', i === at); b.tabIndex = i === at ? 0 : -1; }); preview = rows[at][2]; namePhoto(); };
+  const go = (i, smooth = true) => { at = Math.max(0, Math.min(rows.length - 1, i)); list.scrollTo({ top: at * TALL, behavior: smooth ? 'smooth' : 'instant' }); mark(); };
+  rows.forEach(([, text], i) => add(list, 'button', '', text, () => go(i)));
+  list.addEventListener('scroll', () => { const i = Math.max(0, Math.min(rows.length - 1, Math.round(list.scrollTop / TALL))); if (i !== at) { at = i; mark(); } });
+  list.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); go(at + d, false); list.children[at].focus({ preventScroll: true }); });
+  go(at, false);
+  add(box, 'button', 'main', TXT.chars[1], () => { choose(rows[at][0]); store.set('conf', conf); pickLang(); applyText(); window.sendLang?.(); });
+}
+let page = 'menu', ready = true; // ready: v5'te modeller inene kadar false
+function showPage(p) {
+  page = p; preview = ''; namePhoto();
+  showBack();
+  const box = byId('page'), nav = (text, click, cls = '') => add(box, 'button', cls, text, click);
+  box.textContent = ''; box.dataset.page = p; box.scrollTop = 0;
+  const head = add(box, 'div', 'head');
+  add(head, 'h1', '', { menu: GAME.name, best: TXT.best, settings: TXT.settings, fresh: TXT.start, lang: TXT.language, duo: TXT.chars[0], test: 'Bölüm seç (test)' }[p]);
+  if (p === 'menu') {
+    if (canInstall()) add(head, 'button', 'small', TXT.install, askInstall);
+    const start = nav(ready ? TXT.start : TXT.loading, () => (saved ? showPage('fresh') : newGame()), saved ? '' : 'main');
+    const cont = nav(TXT.cont, loadGame, saved ? 'main' : '');
+    if (!saved) add(cont, 'small', '', TXT.contNone);
+    else add(cont, 'small', '', `${fill(TXT.stage, saved.floor + 1)} · ${TXT.score} ${saved.run ? saved.run.score : saved.score}`);
+    const hardest = nav(TXT.arena[0], startArena), two = add(box, 'div', 'pair'), who = add(two, 'button', 'who', TXT.chars[0], () => showPage('duo')), how = add(two, 'button', '', TXT.howTo, startDemo), pair = add(box, 'div', 'pair');
+    add(who, 'small', '', pairOf(duo));
+    add(pair, 'button', '', TXT.best, () => showPage('best'));
+    add(pair, 'button', '', TXT.settings, () => showPage('settings'));
+    const last = add(box, 'div', 'pair'), swap = add(last, 'button', 'small', TXT.swap, () => window.switchPlayer?.());
+    if (window.playerName?.()) add(swap, 'small', '', playerName()); // şu an kim oynuyor
+    add(last, 'button', 'small', 'Bölüm seç (test)', () => showPage('test')); // GEÇİCİ: yayın bitince kaldırılacak
+    start.disabled = hardest.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
+    return;
+  }
+  if (p === 'best') {
+    const world = add(box, 'div', 'world');
+    window.worldTop?.().then(list => { // internet varsa bütün oyuncuların ilk 3'ü en üste gelir
+      if (!list.length || !world.isConnected) return;
+      add(world, 'h2', '', TXT.world[0]); world.appendChild(worldTable(list));
+      if (top5.length) add(world, 'h2', '', TXT.world[2]);
+    });
+    if (top5.length) box.appendChild(scoreTable());
+    if (topArena.length) { add(box, 'h2', '', TXT.arena[0]); box.appendChild(scoreTable(0, true)); }
+    if (!top5.length && !topArena.length) add(box, 'p', '', TXT.none);
+  }
+  if (p === 'test') TXT.levels.forEach(([name], i) => nav(`${i + 1}. ${name}`, () => testStage(i))); // GEÇİCİ
+  if (p === 'fresh') { add(box, 'p', '', TXT.fresh); nav(TXT.yes, newGame, 'main'); }
+  if (p === 'settings') {
+    const line = (text, tag) => { const l = add(box, tag === 'div' ? 'div' : 'label', 'line'); add(l, 'span', '', text); return add(l, tag); };
+    const s = add(line(TXT.language, 'div'), 'button', 'open', `${conf.lang ? '' : TXT.auto + ': '}${WORDS[tongue].lang} ›`, () => showPage('lang'));
+    s.setAttribute('aria-label', TXT.language);
+    const two = line(TXT.diff[0], 'div'), marks = () => [...two.children].forEach((b, i) => b.setAttribute('aria-pressed', conf.hard === !!i));
+    two.className = 'two';
+    [false, true].forEach(h => { const b = add(two, 'button', '', h ? TXT.hard : TXT.normal, () => { conf.hard = h; store.set('conf', conf); marks(); }); add(b, 'small', '', `${TXT.score} × ${h ? (1.5).toLocaleString(tongue) : 1}`); });
+    marks();
+    for (const k of ['sound', 'music']) {
+      const b = line(TXT[k], 'input');
+      b.type = 'checkbox'; b.setAttribute('role', 'switch'); b.checked = conf[k];
+      b.addEventListener('change', () => { conf[k] = b.checked; store.set('conf', conf); if (k === 'music') menuMusic(); });
+    }
+    if (window.filmTest) nav(TXT.film, filmTest);
+  }
+  if (p === 'lang') pickPage(box, [['', `${TXT.auto} (${WORDS[langFor('')].lang})`, langFor('')], ...Object.keys(WORDS).map(k => [k, WORDS[k].lang, k])], conf.lang, k => { conf.lang = k; conf.duo = ''; setTimeout(showPage, 0, 'settings'); }); // dil değişince onun çifti gelir
+  if (p === 'duo') pickPage(box, DUOS.map(k => [k, `${(k === 'tr' ? ['she', 'he'] : ['he', 'she']).map(w => nameOf(k, w)).join(' - ')} (${landOf(k)})`, k]), duo, k => { conf.duo = k === tongue ? '' : k; setTimeout(showPage, 0, 'menu'); });
+  nav(TXT.back, () => showPage(p === 'lang' ? 'settings' : 'menu'));
+}
+function applyText() { // sayfadaki sabit yazılar
+  byId('skip').textContent = TXT.skip + ' ›';
+  byId('pause').setAttribute('aria-label', TXT.paused);
+  byId('back').setAttribute('aria-label', TXT.menu);
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = TXT[e.dataset.t]; });
+  window.installText?.(); namePhoto();
+}
+// Fotoğraf yukarıdan iner; telefon dikse yan çevrilince iner
+function dropPhoto() {
+  const h = byId('home');
+  h.classList.remove('drop');
+  if (matchMedia('(orientation: portrait)').matches) return;
+  void h.offsetWidth;
+  h.classList.add('drop');
+}
+matchMedia('(orientation: portrait)').addEventListener('change', e => { if (!e.matches && !byId('home').hidden) dropPhoto(); });
+const canInstall = () => !!window.installReady?.(), askInstall = () => window.installNow();
