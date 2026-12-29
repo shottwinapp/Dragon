@@ -22,7 +22,7 @@ const WORDS = {
     stage8: ['{he} şövalyelerin salonuna girdi.', 'Kalkan önden gelen patlamayı durdurur. Arkadan vur!', 'Hücum edince kenara çekil. Duvara çarpar, sersemler!'],
     stage9: ['{he} ejderhaların ocağına girdi.', 'Baca kızarınca uzaklaş, alev püskürecek!', 'Yavru ejderha nefes alınca önünden çekil!', 'Anne kükreyince bütün bacalar birden taşar!'],
     stage10: ['{he} kulenin damına çıktı. {she} orada!', 'Baba Ejderha nefes alınca önünden kaç!', 'Havalanınca kızaran yerden uzaklaş!', 'Konunca yorulur. Bombanı o zaman bırak!'],
-    swap: 'Oyuncu değiştir', share: ['Sonucu paylaş', 'Paylaş', 'Resmi kaydet', 'Bütün oyuncular arasında {n}. sırada!'], world: ['Bütün oyuncular: ilk 3', 'İsim', 'Senin skorların'], arena: ['Tek bölümlük en zor oyun', 'En zor oyun', 'Bütün hayvanlar burada, ejderha sağ altta seni bekliyor'], shout: 'Duuur!', halt: 'Duuuur!', diff: ['Zorluk seviyesi', 'Zorluk'], hard: 'Zor', normal: 'Normal',
+    swap: 'Oyuncu değiştir', share: ['Sonucu paylaş', 'Paylaş', 'Resmi kaydet', 'Bütün oyuncular arasında {n}. sırada!'], world: ['Bütün oyuncular: ilk 3', 'İsim', 'Senin skorların'], arena: ['Tüm düşmanlar!', 'Tüm düşmanlar!', 'Bütün hayvanlar burada, ejderha sağ altta seni bekliyor'], shout: 'Duuur!', halt: 'Duuuur!', diff: ['Zorluk seviyesi', 'Zorluk'], hard: 'Zor', normal: 'Normal',
     stage2: ['{he} kayalıklara ulaştı.', 'Kartal çığlık atınca işaretli yerden kaç!'],
     climb1: ['1. kat geçildi! {she.a} 2 kat kaldı.'], climb2: ['2. kat geçildi! {she} hemen yukarıda.'],
     finale: ['Ejderha yenildi, geriye son kilit kaldı.', '{he} kilidi çözdü!', '{she}: “Kalbin çok hızlı atıyor, {he}.”', 'Ve Işık Ülkesi’ne yeniden sabah oldu. SON'],
@@ -57,7 +57,7 @@ const WORDS = {
     stage8: ['{he} has entered the hall of the knights.', 'The shield stops blasts from the front. Strike from behind!', 'When a knight charges, step aside. He hits the wall and gets dizzy!'],
     stage9: ['{he} has entered the dragons’ forge.', 'When a chimney glows, back off, it’s about to erupt!', 'When a baby dragon breathes in, get out of its way!', 'When the mother roars, all the chimneys erupt at once!'],
     stage10: ['{he} is on the tower roof. {she} is there!', 'When Papa Dragon breathes in, get out of his way!', 'When he takes off, run from the glowing spot!', 'He is tired after landing. Drop your bomb then!'],
-    swap: 'Switch player', share: ['Share result', 'Share', 'Save picture', 'No. {n} among all players!'], world: ['All players: top 3', 'Name', 'Your scores'], arena: ['Hardest one-stage game', 'Hardest game', 'All the animals are here, the dragon waits at the bottom right'], shout: 'Stop!', halt: 'Stopppp!', diff: ['Difficulty level', 'Difficulty'], hard: 'Hard', normal: 'Normal',
+    swap: 'Switch player', share: ['Share result', 'Share', 'Save picture', 'No. {n} among all players!'], world: ['All players: top 3', 'Name', 'Your scores'], arena: ['All enemies!', 'All enemies!', 'All the animals are here, the dragon waits at the bottom right'], shout: 'Stop!', halt: 'Stopppp!', diff: ['Difficulty level', 'Difficulty'], hard: 'Hard', normal: 'Normal',
     stage2: ['{he} has reached the rocks.', 'When an eagle screams, leave the marked spot!'],
     climb1: ['Floor 1 cleared! 2 floors left to {she}.'], climb2: ['Floor 2 cleared! {she} is just above.'],
     finale: ['The dragon is beaten, only the last lock is left.', '{he} opened the lock!', '{she}: “Your heart is beating so fast, {he}.”', 'And morning came again to the Land of Light. THE END'],
@@ -92,7 +92,7 @@ const WORDS = {
     stage8: ['{he} ist im Saal der Ritter.', 'Der Schild hält Explosionen von vorn ab. Triff von hinten!', 'Stürmt ein Ritter los, weich aus. Er prallt gegen die Wand!'],
     stage9: ['{he} ist in der Drachenschmiede.', 'Glüht ein Kamin, geh weg, gleich spuckt er Feuer!', 'Atmet ein Drachenkind ein, geh aus dem Weg!', 'Brüllt die Mutter, brechen alle Kamine zugleich aus!'],
     stage10: ['{he} ist auf dem Turmdach. Dort ist {she}!', 'Atmet Papa Drache ein, lauf aus dem Weg!', 'Hebt er ab, lauf weg von der glühenden Stelle!', 'Nach der Landung ist er müde. Leg dann deine Bombe!'],
-    swap: 'Spieler wechseln', share: ['Ergebnis teilen', 'Teilen', 'Bild speichern', 'Platz {n} unter allen Spielern!'], world: ['Alle Spieler: Top 3', 'Name', 'Deine Punkte'], arena: ['Schwerstes Spiel, eine Etappe', 'Schwerstes Spiel', 'Alle Tiere sind hier, der Drache wartet unten rechts'], shout: 'Halt!', halt: 'Haaalt!', diff: ['Schwierigkeit', 'Stufe'], hard: 'Schwer', normal: 'Normal',
+    swap: 'Spieler wechseln', share: ['Ergebnis teilen', 'Teilen', 'Bild speichern', 'Platz {n} unter allen Spielern!'], world: ['Alle Spieler: Top 3', 'Name', 'Deine Punkte'], arena: ['Alle Gegner!', 'Alle Gegner!', 'Alle Tiere sind hier, der Drache wartet unten rechts'], shout: 'Halt!', halt: 'Haaalt!', diff: ['Schwierigkeit', 'Stufe'], hard: 'Schwer', normal: 'Normal',
     stage2: ['{he} hat die Felsen erreicht.', 'Wenn ein Adler schreit, verlass die markierte Stelle!'],
     climb1: ['Etage 1 geschafft! Noch 2 Etagen bis {she}.'], climb2: ['Etage 2 geschafft! {she} ist gleich oben.'],
     finale: ['Der Drache ist besiegt, nur ein Schloss bleibt noch.', '{he} hat das Schloss geöffnet!', '{she}: „Dein Herz schlägt so schnell, {he}.“', 'Und im Land des Lichts wurde es wieder Morgen. ENDE'],
@@ -127,7 +127,7 @@ const WORDS = {
     stage8: ['{he} est entré dans la salle des chevaliers.', 'Le bouclier arrête les explosions de face. Frappe par-derrière !', 'Quand il charge, écarte-toi. Il heurte le mur, étourdi !'],
     stage9: ['{he} est entré dans la forge des dragons.', 'Quand une cheminée rougit, recule, elle va cracher du feu !', 'Quand un bébé dragon inspire, écarte-toi !', 'Quand la mère rugit, toutes les cheminées débordent !'],
     stage10: ['{he} est sur le toit de la tour. {she} est là !', 'Quand Papa Dragon inspire, fuis !', 'Quand il s’envole, quitte la zone rouge !', 'Une fois posé, il est fatigué. Lâche ta bombe !'],
-    swap: 'Changer de joueur', share: ['Partager le résultat', 'Partager', 'Enregistrer l’image', 'N° {n} parmi tous les joueurs !'], world: ['Tous les joueurs : top 3', 'Nom', 'Tes scores'], arena: ['Le plus dur, en une étape', 'Le jeu le plus dur', 'Tous les animaux sont là, le dragon attend en bas à droite'], shout: 'Halte !', halt: 'Haaalte !', diff: ['Niveau de difficulté', 'Niveau'], hard: 'Difficile', normal: 'Normal',
+    swap: 'Changer de joueur', share: ['Partager le résultat', 'Partager', 'Enregistrer l’image', 'N° {n} parmi tous les joueurs !'], world: ['Tous les joueurs : top 3', 'Nom', 'Tes scores'], arena: ['Tous les ennemis !', 'Tous les ennemis !', 'Tous les animaux sont là, le dragon attend en bas à droite'], shout: 'Halte !', halt: 'Haaalte !', diff: ['Niveau de difficulté', 'Niveau'], hard: 'Difficile', normal: 'Normal',
     stage2: ['{he} est arrivé aux rochers.', 'Quand un aigle crie, quitte l’endroit marqué !'],
     climb1: ['Étage 1 terminé ! Encore 2 étages jusqu’à {she}.'], climb2: ['Étage 2 terminé ! {she} est juste au-dessus.'],
     finale: ['Le dragon est vaincu, il reste une dernière serrure.', '{he} a ouvert la serrure !', '{she} : « Ton cœur bat si vite, {he}. »', 'Et le matin revint au Pays de la Lumière. FIN'],
@@ -162,7 +162,7 @@ const WORDS = {
     stage8: ['{he} ha entrado en la sala de los caballeros.', 'El escudo para las explosiones de frente. ¡Ataca por detrás!', 'Si carga, apártate. ¡Choca con la pared y se marea!'],
     stage9: ['{he} ha entrado en la fragua de los dragones.', '¡Si una chimenea se pone roja, aléjate, va a escupir fuego!', '¡Si una cría de dragón toma aire, apártate!', '¡Cuando ruge la madre, estallan todas las chimeneas!'],
     stage10: ['{he} está en el tejado de la torre. ¡Allí está {she}!', '¡Cuando Papá Dragón tome aire, apártate!', '¡Cuando alce el vuelo, sal de la zona roja!', 'Al aterrizar se cansa. ¡Suelta entonces tu bomba!'],
-    swap: 'Cambiar de jugador', share: ['Compartir resultado', 'Compartir', 'Guardar imagen', '¡Puesto {n} entre todos los jugadores!'], world: ['Todos los jugadores: top 3', 'Nombre', 'Tus puntos'], arena: ['El más difícil, en una etapa', 'El juego más difícil', 'Todos los animales están aquí, el dragón espera abajo a la derecha'], shout: '¡Alto!', halt: '¡Aaalto!', diff: ['Nivel de dificultad', 'Nivel'], hard: 'Difícil', normal: 'Normal',
+    swap: 'Cambiar de jugador', share: ['Compartir resultado', 'Compartir', 'Guardar imagen', '¡Puesto {n} entre todos los jugadores!'], world: ['Todos los jugadores: top 3', 'Nombre', 'Tus puntos'], arena: ['¡Todos los enemigos!', '¡Todos los enemigos!', 'Todos los animales están aquí, el dragón espera abajo a la derecha'], shout: '¡Alto!', halt: '¡Aaalto!', diff: ['Nivel de dificultad', 'Nivel'], hard: 'Difícil', normal: 'Normal',
     stage2: ['{he} ha llegado a las rocas.', '¡Cuando grite un águila, sal del lugar marcado!'],
     climb1: ['¡Piso 1 superado! Quedan 2 pisos hasta {she}.'], climb2: ['¡Piso 2 superado! {she} está justo arriba.'],
     finale: ['El dragón ha caído, solo queda la última cerradura.', '¡{he} abrió la cerradura!', '{she}: «Tu corazón late muy rápido, {he}.»', 'Y volvió a amanecer en el País de la Luz. FIN'],
@@ -197,7 +197,7 @@ const WORDS = {
     stage8: ['{he} entrou no salão dos cavaleiros.', 'O escudo trava explosões de frente. Ataca por trás!', 'Quando ele investe, desvia-te. Bate na parede e fica tonto!'],
     stage9: ['{he} entrou na forja dos dragões.', 'Se uma chaminé ficar em brasa, afasta-te, vai cuspir fogo!', 'Quando um dragão bebé inspira, sai da frente!', 'Quando a mãe ruge, todas as chaminés explodem!'],
     stage10: ['{he} está no telhado da torre. A {she} está lá!', 'Quando o Papá Dragão inspirar, sai da frente!', 'Quando levantar voo, foge da zona vermelha!', 'Ao aterrar fica cansado. Larga a bomba nesse momento!'],
-    swap: 'Mudar de jogador', share: ['Partilhar resultado', 'Partilhar', 'Guardar imagem', '{n}.º lugar entre todos os jogadores!'], world: ['Todos os jogadores: top 3', 'Nome', 'Os teus pontos'], arena: ['O mais difícil, numa só etapa', 'O jogo mais difícil', 'Todos os animais estão aqui, o dragão espera em baixo à direita'], shout: 'Alto!', halt: 'Aaalto!', diff: ['Nível de dificuldade', 'Nível'], hard: 'Difícil', normal: 'Normal',
+    swap: 'Mudar de jogador', share: ['Partilhar resultado', 'Partilhar', 'Guardar imagem', '{n}.º lugar entre todos os jogadores!'], world: ['Todos os jogadores: top 3', 'Nome', 'Os teus pontos'], arena: ['Todos os inimigos!', 'Todos os inimigos!', 'Todos os animais estão aqui, o dragão espera em baixo à direita'], shout: 'Alto!', halt: 'Aaalto!', diff: ['Nível de dificuldade', 'Nível'], hard: 'Difícil', normal: 'Normal',
     stage2: ['{he} chegou às rochas.', 'Quando uma águia gritar, sai do lugar marcado!'],
     climb1: ['Piso 1 concluído! Faltam 2 pisos até {she}.'], climb2: ['Piso 2 concluído! {she} está mesmo em cima.'],
     finale: ['O dragão foi vencido, falta a última fechadura.', '{he} abriu a fechadura!', '{she}: “O teu coração bate tão depressa, {he}.”', 'E voltou a amanhecer no País da Luz. FIM'],
@@ -232,7 +232,7 @@ const WORDS = {
     stage8: ['{he} è entrato nella sala dei cavalieri.', 'Lo scudo ferma le esplosioni frontali. Colpisci da dietro!', 'Quando carica, spostati. Sbatte contro il muro, stordito!'],
     stage9: ['{he} è entrato nella fucina dei draghi.', 'Se un camino diventa rosso, allontanati, sta per eruttare!', 'Quando un cucciolo di drago inspira, spostati!', 'Quando la madre ruggisce, eruttano tutti i camini!'],
     stage10: ['{he} è sul tetto della torre. {she} è lì!', 'Quando Papà Drago inspira, scappa!', 'Quando si alza in volo, lascia la zona rossa!', 'Dopo l’atterraggio è stanco. Lascia allora la bomba!'],
-    swap: 'Cambia giocatore', share: ['Condividi il risultato', 'Condividi', 'Salva immagine', '{n}° posto tra tutti i giocatori!'], world: ['Tutti i giocatori: top 3', 'Nome', 'I tuoi punti'], arena: ['Il più difficile, una sola tappa', 'Il gioco più difficile', 'Tutti gli animali sono qui, il drago aspetta in basso a destra'], shout: 'Alt!', halt: 'Aaalt!', diff: ['Livello di difficoltà', 'Livello'], hard: 'Difficile', normal: 'Normale',
+    swap: 'Cambia giocatore', share: ['Condividi il risultato', 'Condividi', 'Salva immagine', '{n}° posto tra tutti i giocatori!'], world: ['Tutti i giocatori: top 3', 'Nome', 'I tuoi punti'], arena: ['Tutti i nemici!', 'Tutti i nemici!', 'Tutti gli animali sono qui, il drago aspetta in basso a destra'], shout: 'Alt!', halt: 'Aaalt!', diff: ['Livello di difficoltà', 'Livello'], hard: 'Difficile', normal: 'Normale',
     stage2: ['{he} è arrivato alle rocce.', 'Quando un’aquila grida, lascia il punto segnato!'],
     climb1: ['Piano 1 superato! Mancano 2 piani a {she}.'], climb2: ['Piano 2 superato! {she} è proprio di sopra.'],
     finale: ['Il drago è sconfitto, resta l’ultima serratura.', '{he} ha aperto la serratura!', '{she}: “Il tuo cuore batte così forte, {he}.”', 'E tornò il mattino nella Terra della Luce. FINE'],
@@ -267,7 +267,7 @@ const WORDS = {
     stage8: ['{he} is in de ridderzaal.', 'Het schild stopt knallen van voren. Raak ze van achteren!', 'Stormt een ridder, ga opzij. Hij botst tegen de muur en is duizelig!'],
     stage9: ['{he} is in de drakensmidse.', 'Gloeit een schoorsteen, ga weg, er komt vuur uit!', 'Ademt een drakenjong in, ga dan opzij!', 'Brult de moeder, dan barsten alle schoorstenen los!'],
     stage10: ['{he} is op het torendak. Daar is {she}!', 'Ademt Papa Draak in, ga dan opzij!', 'Stijgt hij op, ren weg van de gloeiende plek!', 'Na de landing is hij moe. Leg dan je bom!'],
-    swap: 'Andere speler', share: ['Resultaat delen', 'Delen', 'Afbeelding opslaan', 'Plaats {n} van alle spelers!'], world: ['Alle spelers: top 3', 'Naam', 'Jouw scores'], arena: ['Moeilijkste spel, één etappe', 'Moeilijkste spel', 'Alle dieren zijn hier, de draak wacht rechtsonder'], shout: 'Halt!', halt: 'Haaalt!', diff: ['Moeilijkheid', 'Niveau'], hard: 'Moeilijk', normal: 'Normaal',
+    swap: 'Andere speler', share: ['Resultaat delen', 'Delen', 'Afbeelding opslaan', 'Plaats {n} van alle spelers!'], world: ['Alle spelers: top 3', 'Naam', 'Jouw scores'], arena: ['Alle vijanden!', 'Alle vijanden!', 'Alle dieren zijn hier, de draak wacht rechtsonder'], shout: 'Halt!', halt: 'Haaalt!', diff: ['Moeilijkheid', 'Niveau'], hard: 'Moeilijk', normal: 'Normaal',
     stage2: ['{he} heeft de rotsen bereikt.', 'Als een adelaar krijst, ga dan weg van de gemarkeerde plek!'],
     climb1: ['Etage 1 gehaald! Nog 2 etages tot {she}.'], climb2: ['Etage 2 gehaald! {she} is vlak boven je.'],
     finale: ['De draak is verslagen, alleen het laatste slot nog.', '{he} heeft het slot geopend!', '{she}: “Je hart klopt zo snel, {he}.”', 'En het werd weer ochtend in het Land van Licht. EINDE'],
@@ -302,7 +302,7 @@ const WORDS = {
     stage8: ['{he} вошёл в зал рыцарей.', 'Щит держит взрыв спереди. Бей сзади!', 'Рыцарь несётся — отойди. Он врежется в стену!'],
     stage9: ['{he} вошёл в кузницу драконов.', 'Труба раскалилась — отойди, сейчас вырвется пламя!', 'Дракончик вдыхает — уходи с дороги!', 'Мать зарычала — вспыхнут все трубы сразу!'],
     stage10: ['{he} на крыше башни. {she} там!', 'Папа Дракон вдыхает — беги в сторону!', 'Он взлетел — уходи с красного места!', 'После посадки он устал. Тогда и ставь бомбу!'],
-    swap: 'Сменить игрока', share: ['Поделиться результатом', 'Поделиться', 'Сохранить картинку', '{n}-е место среди всех игроков!'], world: ['Все игроки: топ-3', 'Имя', 'Твои очки'], arena: ['Самая трудная игра, один этап', 'Самая трудная игра', 'Здесь все звери, дракон ждёт справа внизу'], shout: 'Стой!', halt: 'Стооой!', diff: ['Уровень сложности', 'Уровень'], hard: 'Сложно', normal: 'Обычно',
+    swap: 'Сменить игрока', share: ['Поделиться результатом', 'Поделиться', 'Сохранить картинку', '{n}-е место среди всех игроков!'], world: ['Все игроки: топ-3', 'Имя', 'Твои очки'], arena: ['Все враги!', 'Все враги!', 'Здесь все звери, дракон ждёт справа внизу'], shout: 'Стой!', halt: 'Стооой!', diff: ['Уровень сложности', 'Уровень'], hard: 'Сложно', normal: 'Обычно',
     stage2: ['{he} добрался до скал.', 'Когда орёл закричит, уходи с отмеченного места!'],
     climb1: ['Этаж 1 пройден! До {she.g} ещё 2 этажа.'], climb2: ['Этаж 2 пройден! {she} совсем рядом, наверху.'],
     finale: ['Дракон побеждён, остался последний замок.', '{he} открыл замок!', '{she}: «Твоё сердце так быстро бьётся, {he}».', 'И в Страну Света снова пришло утро. КОНЕЦ'],
@@ -360,11 +360,12 @@ const store = { // tarayıcı kaydı kapalıysa oyun yine çalışır
   set(name, v) { try { v === null ? localStorage.removeItem(`${GAME.key}-${name}`) : localStorage.setItem(`${GAME.key}-${name}`, JSON.stringify(v)); } catch { /* yok say */ } },
 };
 const conf = { sound: true, music: true, hard: true, lang: '', duo: '', ...store.get('conf') };
-let TXT, tongue, duo; // duo: oynayan çift; elle seçilmediyse dilin çifti
+let TXT, tongue, duo; // duo: oynayan çift; ilk açılışta telefonun dilinden gelir, sonra yalnızca karakter listesinden değişir
 const langFor = wish => [wish, ...(navigator.languages || [navigator.language])].map(l => String(l || '').slice(0, 2).toLowerCase()).find(l => WORDS[l]) || 'en';
 function pickLang() {
   tongue = langFor(conf.lang);
-  duo = NAMES[conf.duo] ? conf.duo : tongue;
+  if (!NAMES[conf.duo]) { conf.duo = tongue; store.set('conf', conf); }
+  duo = conf.duo;
   TXT = withNames(WORDS[tongue], duo, tongue);
   document.documentElement.lang = tongue;
 }
