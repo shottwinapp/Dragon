@@ -7,25 +7,24 @@ if (!Array.isArray(top5)) { // eski sürümün tek rekoru listeye taşınır; ka
   const old = Number(store.get('best')) || 0;
   top5 = old ? [{ f: 0, s: old, d: 0 }] : [];
 }
-let topArena = store.get('top1') || []; // tek bölümlük en zor oyunun ilk 5'i
 let myRank = 0; // son oyunun sırası, giremediyse 0
-function enterScore(f, s, arena) {
+function enterScore(f, s, arena) { // tabela yalnızca 10 bölümlük oyunun; hayvanlar arasında tek başına oynanan yazılmaz
+  if (arena) { myRank = 0; return; }
   const mine = { f, s, d: Date.now(), hard: !easy, c: duo };
-  const list = [...(arena ? topArena : top5), mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
-  if (arena) topArena = list; else top5 = list;
-  myRank = list.indexOf(mine) + 1;
-  if (!testing) { store.set(arena ? 'top1' : 'top', list); window.sendScore?.(s, arena, mine); }
+  top5 = [...top5, mine].sort((a, b) => b.f - a.f || b.s - a.s || a.d - b.d).slice(0, 5);
+  myRank = top5.indexOf(mine) + 1;
+  if (!testing) { store.set('top', top5); window.sendScore?.(s, false, mine); }
 }
-function scoreTable(mark, arena) {
+function scoreTable(mark) {
   const t = document.createElement('table'), row = (cells, tag) => {
     const r = t.insertRow();
     for (const c of cells) r.appendChild(document.createElement(tag)).textContent = c;
     return r;
   };
-  row(['', TXT.chars[2], ...(arena ? [] : [TXT.level, TXT.diff[1]]), TXT.score, TXT.date], 'th');
-  (arena ? topArena : top5).forEach((e, i) => {
+  row(['', TXT.chars[2], TXT.level, TXT.diff[1], TXT.score, TXT.date], 'th');
+  top5.forEach((e, i) => {
     const when = e.d ? new Date(e.d).toLocaleDateString(tongue, { day: '2-digit', month: '2-digit', year: '2-digit' }) : '–';
-    const r = row([i + 1, heroOf(e.c), ...(arena ? [] : [e.f || '–', e.hard ? TXT.hard : TXT.normal]), e.s, when], 'td');
+    const r = row([i + 1, heroOf(e.c), e.f || '–', e.hard ? TXT.hard : TXT.normal, e.s, when], 'td');
     if (i + 1 === mark) r.className = 'mine';
   });
   return t;
@@ -105,14 +104,14 @@ function photoLoop(now) {
   if (mode !== 'menu' || document.hidden || byId('home').hidden || now - photoAt < 48) return;
   photoAt = now; drawPhoto(now / 1000);
 }
-function namePhoto() { const d = preview || duo; byId('duo-he').textContent = nameOf(d, 'he'); byId('duo-she').textContent = nameOf(d, 'she'); byId('duo-pic').setAttribute('aria-label', pairOf(d)); }
+function namePhoto() { const d = preview || duo; byId('duo-he').textContent = nameOf(d, 'he'); byId('duo-she').textContent = nameOf(d, 'she'); byId('duo-pic').setAttribute('aria-label', pairOf(d)); drawFlag(byId('duo-flag').getContext('2d'), 72, 48, d); }
 // Dil ve karakter listesi: ortadaki satır seçili sayılır, kaydırdıkça fotoğraf değişir
 function pickPage(box, rows, now, choose) { // rows: [değer, yazı, çift]
   const list = add(box, 'div', 'wheel'), TALL = 46;
   let at = Math.max(0, rows.findIndex(r => r[0] === now));
   const mark = () => { [...list.children].forEach((b, i) => { b.setAttribute('aria-pressed', i === at); b.tabIndex = i === at ? 0 : -1; }); preview = rows[at][2]; namePhoto(); };
   const go = (i, smooth = true) => { at = Math.max(0, Math.min(rows.length - 1, i)); list.scrollTo({ top: at * TALL, behavior: smooth ? 'smooth' : 'instant' }); mark(); };
-  rows.forEach(([, text], i) => add(list, 'button', '', text, () => go(i)));
+  rows.forEach(([, text, d, flag], i) => { const b = add(list, 'button', '', text, () => go(i)); if (flag) b.prepend(addFlag(b, d)); });
   list.addEventListener('scroll', () => { const i = Math.max(0, Math.min(rows.length - 1, Math.round(list.scrollTop / TALL))); if (i !== at) { at = i; mark(); } });
   list.addEventListener('keydown', e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); go(at + d, false); list.children[at].focus({ preventScroll: true }); });
   go(at, false);
@@ -146,32 +145,31 @@ function iconButton(parent, svg, label, click, cls = '') {
   return b;
 }
 let page = 'menu', ready = true; // ready: v5'te modeller inene kadar false
+const backFrom = p => ({ lang: 'settings', fresh: 'play' })[p] || 'menu'; // geri tuşunun götürdüğü sayfa
 function showPage(p) {
   page = p; preview = ''; namePhoto();
   showBack();
   const box = byId('page'), nav = (text, click, cls = '') => add(box, 'button', cls, text, click);
   box.textContent = ''; box.dataset.page = p; box.scrollTop = 0;
   const head = add(box, 'div', 'head');
-  add(head, 'h1', '', { menu: GAME.name, best: TXT.best, settings: TXT.settings, fresh: TXT.start, lang: TXT.language, duo: TXT.chars[0], test: 'Bölüm seç (test)' }[p]);
+  add(head, 'h1', '', { menu: GAME.name, best: TXT.best, settings: TXT.settings, play: TXT.start, fresh: TXT.start, lang: TXT.language, duo: TXT.chars[0], test: 'Bölüm seç (test)' }[p]);
   if (p === 'menu') {
     if (canInstall()) add(head, 'button', 'small', TXT.install, askInstall);
     add(nav(TXT.chars[0], () => showPage('duo'), 'who'), 'small', '', pairOf(duo));
-    const start = nav(ready ? TXT.start : TXT.loading, () => (saved ? showPage('fresh') : newGame()), saved ? '' : 'main');
+    const start = nav(ready ? TXT.start : TXT.loading, () => showPage('play'), saved ? '' : 'main');
     const cont = nav(TXT.cont, loadGame, saved ? 'main' : '');
     if (!saved) add(cont, 'small', '', TXT.contNone);
     else add(cont, 'small', '', `${fill(TXT.stage, saved.floor + 1)} · ${TXT.score} ${saved.run ? saved.run.score : saved.score}`);
     const row = () => add(box, 'div', 'pair'), put = (r, text, click, cls = '') => add(r, 'button', cls, text, click);
     iconButton(head, GEAR, TXT.settings, () => showPage('settings')); iconButton(head, NODES, tell()[0], shareGame, 'share');
     let r = row();
-    const war = put(r, WAR().war, () => openWar('war'), 'war'), hardest = put(r, TXT.arena[0], startArena);
-    r = row();
     const how = put(r, TXT.howTo, startDemo);
     put(r, TXT.best, () => showPage('best'));
     r = row();
     const swap = put(r, TXT.swap, () => window.switchPlayer?.(), 'small');
     if (window.playerName?.()) add(swap, 'small', '', playerName()); // şu an kim oynuyor
     put(r, 'Test', () => showPage('test'), 'small'); // GEÇİCİ: yayın bitince kaldırılacak
-    start.disabled = war.disabled = hardest.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
+    start.disabled = how.disabled = !ready; cont.disabled = !ready || !saved;
     return;
   }
   if (p === 'best') {
@@ -182,10 +180,15 @@ function showPage(p) {
       if (top5.length) add(world, 'h2', '', TXT.world[2]);
     });
     if (top5.length) box.appendChild(scoreTable());
-    if (topArena.length) { add(box, 'h2', '', TXT.arena[0]); box.appendChild(scoreTable(0, true)); }
-    if (!top5.length && !topArena.length) add(box, 'p', '', TXT.none);
+    else add(box, 'p', '', TXT.none);
   }
   if (p === 'test') TXT.levels.forEach(([name], i) => nav(`${i + 1}. ${name}`, () => testStage(i))); // GEÇİCİ
+  if (p === 'play') { // üç oyun: 10 bölümlük macera, öteki karakterlerle savaş, bütün hayvanlara karşı tek bölüm
+    add(nav(TXT.rescue[0], () => (saved ? showPage('fresh') : newGame()), 'main big'), 'small', '', TXT.rescue[1]);
+    add(nav(TXT.versus, () => openWar('war'), 'war big'), 'small', '', [WAR().duel, WAR().cup, LIGA().name].join(' · '));
+    nav(WAR().solo, startArena, 'beasts big');
+    const soon = nav(TXT.online[0], null, 'soon big'); soon.disabled = true; add(soon, 'i', '', TXT.online[1]); // henüz yok, basılamaz
+  }
   if (p === 'fresh') { add(box, 'p', '', TXT.fresh); nav(TXT.yes, newGame, 'main'); }
   if (p === 'settings') {
     const line = (text, tag) => { const l = add(box, tag === 'div' ? 'div' : 'label', 'line'); add(l, 'span', '', text); return add(l, tag); };
@@ -203,8 +206,8 @@ function showPage(p) {
     if (window.filmTest) nav(TXT.film, filmTest);
   }
   if (p === 'lang') pickPage(box, [['', `${TXT.auto} (${WORDS[langFor('')].lang})`, duo], ...Object.keys(WORDS).map(k => [k, WORDS[k].lang, duo])], conf.lang, k => { conf.lang = k; setTimeout(showPage, 0, 'settings'); });
-  if (p === 'duo') pickPage(box, DUOS.map(k => [k, `${(k === 'tr' ? ['she', 'he'] : ['he', 'she']).map(w => nameOf(k, w)).join(' - ')} (${landOf(k)})`, k]), duo, k => { conf.duo = k; setTimeout(showPage, 0, 'menu'); });
-  nav(TXT.back, () => showPage(p === 'lang' ? 'settings' : 'menu'));
+  if (p === 'duo') pickPage(box, DUOS.map(k => [k, `${(k === 'tr' ? ['she', 'he'] : ['he', 'she']).map(w => nameOf(k, w)).join(' - ')} (${landOf(k)})`, k, true]), duo, k => { conf.duo = k; setTimeout(showPage, 0, 'menu'); });
+  nav(TXT.back, () => showPage(backFrom(p)));
 }
 function applyText() { // sayfadaki sabit yazılar
   byId('skip').textContent = TXT.skip + ' ›';

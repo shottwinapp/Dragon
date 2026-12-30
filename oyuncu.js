@@ -25,7 +25,6 @@
   // Bu ekrandan önce yapılmış rekorlar da sayılır
   const keep = (score, e = {}) => { if (score > wait.skor) Object.assign(wait, { skor: score, bolum: e.f || 0, zor: !!e.hard, tarih: e.d || 0, cift: e.c || '' }); };
   for (const e of read('dragon-top') || []) keep(Number(e.s) || 0, e);
-  for (const e of read('dragon-top1') || []) wait.arena = Math.max(wait.arena, Number(e.s) || 0);
 
   // İsim + şehir bu telefona ayrılır: 'tamam', 'alinmis' ya da bilinmiyorsa '' (internet yok, tablo yanıt vermedi)
   async function claim(n, c) {
